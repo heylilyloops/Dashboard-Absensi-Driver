@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T02:19+07:00",
+  "updated_at": "2026-12-04T05:56+07:00",
   "files": {
     "NDC_JABABEKA.csv": 33605,
     "NDC_CIKUPA.csv": 13614,
@@ -17,8 +17,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 31448,
-        "kept": 8689,
+        "rows": 31543,
+        "kept": 8782,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -68,11 +68,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       },
       "AHI JABABEKA": {
-        "rows": 33104,
-        "kept": 9654,
+        "rows": 33221,
+        "kept": 9772,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -124,11 +124,11 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       },
       "KLS JABABEKA": {
-        "rows": 9831,
-        "kept": 2975,
+        "rows": 9877,
+        "kept": 3020,
         "missing_cols": [
           "OLF"
         ],
@@ -173,11 +173,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       },
       "HCI CIKUPA": {
-        "rows": 21410,
-        "kept": 6580,
+        "rows": 21496,
+        "kept": 6664,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -227,11 +227,64 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-01"
+        "date_max": "2026-12-02"
       },
       "CORP SIDOARJO": {
-        "rows": 16088,
-        "kept": 4418,
+        "rows": 16148,
+        "kept": 4478,
+        "missing_cols": [],
+        "header_row": 1,
+        "header": [
+          "LC",
+          "OWNER",
+          "Delivery Date",
+          "Type Armada",
+          "Nopol",
+          "Jalur",
+          "Area",
+          "Fuel's Type",
+          "Qty Fuel",
+          "Type Delivery",
+          "DO",
+          "CBM",
+          "Capacity Armada",
+          "DP",
+          "UJP",
+          "Total Cost",
+          "Pulau",
+          "Destination",
+          "Jenis Armada",
+          "Type",
+          "Key",
+          "Shipment Area",
+          "Cost Ext",
+          "Gap Cost Int - Ext",
+          "% Saving",
+          "Month",
+          "Kategori",
+          "TAT",
+          "Prof Fee",
+          "Sewa Armada",
+          "Jarak",
+          "Key2",
+          "Value/CBM",
+          "Est Value Barang",
+          "C2S",
+          "OLF",
+          "Range OLF",
+          "BU REF",
+          "DriverId",
+          "Crew1Id",
+          "Day",
+          "Help Day",
+          "SLA Check In"
+        ],
+        "date_min": "2026-09-01",
+        "date_max": "2026-12-03"
+      },
+      "CORP TALLO": {
+        "rows": 18062,
+        "kept": 2121,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -282,62 +335,9 @@
         "date_min": "2026-09-01",
         "date_max": "2026-12-02"
       },
-      "CORP TALLO": {
-        "rows": 18062,
-        "kept": 2093,
-        "missing_cols": [],
-        "header_row": 1,
-        "header": [
-          "LC",
-          "OWNER",
-          "Delivery Date",
-          "Type Armada",
-          "Nopol",
-          "Jalur",
-          "Area",
-          "Fuel's Type",
-          "Qty Fuel",
-          "Type Delivery",
-          "DO",
-          "CBM",
-          "Capacity Armada",
-          "DP",
-          "UJP",
-          "Total Cost",
-          "Pulau",
-          "Destination",
-          "Jenis Armada",
-          "Type",
-          "Key",
-          "Shipment Area",
-          "Cost Ext",
-          "Gap Cost Int - Ext",
-          "% Saving",
-          "Month",
-          "Kategori",
-          "TAT",
-          "Prof Fee",
-          "Sewa Armada",
-          "Jarak",
-          "Key2",
-          "Value/CBM",
-          "Est Value Barang",
-          "C2S",
-          "OLF",
-          "Range OLF",
-          "BU REF",
-          "DriverId",
-          "Crew1Id",
-          "Day",
-          "Help Day",
-          "SLA Check In"
-        ],
-        "date_min": "2026-09-01",
-        "date_max": "2026-12-01"
-      },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 2930,
+        "kept": 2971,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -386,12 +386,12 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-01"
+        "date_max": "2026-12-02"
       }
     },
     "errors": [],
-    "rows_all": 37319,
-    "rows": 3122
+    "rows_all": 37785,
+    "rows": 3169
   },
   "sources": {
     "RDC Tallo": {
