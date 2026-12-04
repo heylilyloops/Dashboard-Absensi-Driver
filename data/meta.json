@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-04T05:56+07:00",
+  "updated_at": "2026-12-04T19:10+07:00",
   "files": {
-    "NDC_JABABEKA.csv": 33605,
-    "NDC_CIKUPA.csv": 13614,
-    "NDC_SIDOARJO.csv": 9889,
-    "RDC_TALLO.csv": 2589
+    "NDC_JABABEKA.csv": 35555,
+    "NDC_CIKUPA.csv": 14519,
+    "NDC_SIDOARJO.csv": 10429,
+    "RDC_TALLO.csv": 2924
   },
   "variable_income": {
     "status": "ok",
@@ -17,8 +17,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 31543,
-        "kept": 8782,
+        "rows": 31542,
+        "kept": 8783,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -71,7 +71,7 @@
         "date_max": "2026-12-03"
       },
       "AHI JABABEKA": {
-        "rows": 33221,
+        "rows": 33220,
         "kept": 9772,
         "missing_cols": [],
         "header_row": 1,
@@ -176,8 +176,8 @@
         "date_max": "2026-12-03"
       },
       "HCI CIKUPA": {
-        "rows": 21496,
-        "kept": 6664,
+        "rows": 21643,
+        "kept": 6749,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -227,7 +227,7 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       },
       "CORP SIDOARJO": {
         "rows": 16148,
@@ -284,7 +284,7 @@
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2121,
+        "kept": 2149,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -333,11 +333,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 2971,
+        "kept": 3003,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -386,12 +386,12 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-02"
+        "date_max": "2026-12-03"
       }
     },
     "errors": [],
-    "rows_all": 37785,
-    "rows": 3169
+    "rows_all": 37931,
+    "rows": 3173
   },
   "sources": {
     "RDC Tallo": {
@@ -399,9 +399,9 @@
       "tab": "Data Kehadiran_RDC Makassar",
       "leave_approved": 93,
       "leave_filled": 0,
-      "rows": 2630,
-      "with_keterangan": 146,
-      "master_desc": 146,
+      "rows": 2976,
+      "with_keterangan": 168,
+      "master_desc": 168,
       "master_filled": 0,
       "master_conflict": 0
     }
