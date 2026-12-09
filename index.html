@@ -180,7 +180,7 @@ details.more>.inner{margin-top:8px}
 @media print{.c1-back{display:none}}
 
 /* ===== layout v3 ===== */
-.sum3{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sum3{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 @media (max-width:1300px){.sum3{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1000px){.sum3{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.sum3{grid-template-columns:1fr}}
@@ -675,13 +675,16 @@ function render(){
   const mkOrg = new Set(rows.filter(r=>r.status==='ALPA').map(r=>r.nik)).size;
   const mkFix = rows.filter(r=>r.mkFix).length;
   const att = rate(A.present,A.sched), l12 = rate(A.long12,A.durN), rcp = rate(A.rcChg,A.rcCmp);
-  // kehadiran + mangkir + cuti/sakit/izin = 100%: dibulatkan 2 desimal dengan metode sisa terbesar supaya totalnya pas 100,00%
-  const P3 = roundTo100([A.present, A.abs.ALPA, oth(A)], A.sched);
+  // kehadiran + mangkir + cuti + sakit/izin/tanpa ket. = 100%: dibulatkan 2 desimal dengan metode sisa terbesar supaya totalnya pas 100,00%
+  const sil = a => a.abs.SAKIT + a.abs.IZIN + a.abs.LAINNYA;
+  const P3 = roundTo100([A.present, A.abs.ALPA, A.abs.CUTI, sil(A)], A.sched);
+  const cutiCap = 100 - CONFIG.ATT_TARGET;   // jatah cuti yang sudah dihitung di target (1 dari 25 hari kerja = 4%)
   $('sum').innerHTML =
     tile('Jumlah orang (MPP)', fmt(A.people.size), jobs, null,null,null) +
     tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${att!=null&&P3[0]>=CONFIG.ATT_TARGET?'ok':'no'}">Target ≥ ${CONFIG.ATT_TARGET}% · ${att==null?'–':P3[0]>=CONFIG.ATT_TARGET?'tercapai':'belum tercapai, kurang '+fmt(CONFIG.ATT_TARGET-P3[0],2)+' poin'}</span><span class="tgt-n">24 dari 25 hari kerja · toleransi 1 hari cuti per bulan</span>`, att, B&&rate(B.present,B.sched), false, att!=null&&P3[0]>=CONFIG.ATT_TARGET?'hub good':'hub bad') +
     tile('% Mangkir', A.sched?fmt(P3[1],2)+'%':'–', `${fmt(mkOrg)} orang · total ${fmt(A.abs.ALPA)} hari tidak masuk tanpa izin${mkFix?` · ${fmt(mkFix)} hari "Mangkir" PeoplePro dikoreksi ikut roster (cuti/sakit/izin/OFF/dinas)`:''}`, rate(A.abs.ALPA,A.sched), B&&rate(B.abs.ALPA,B.sched), true, A.abs.ALPA?'hub bad':'hub good') +
-    tile('% Cuti, sakit & izin', A.sched?fmt(P3[2],2)+'%':'–', `Cuti ${fmt(A.abs.CUTI)} · Sakit ${fmt(A.abs.SAKIT)} · Izin ${fmt(A.abs.IZIN)} · Tanpa keterangan ${fmt(A.abs.LAINNYA)}`, rate(oth(A),A.sched), B&&rate(oth(B),B.sched), true) +
+    tile('% Cuti', A.sched?fmt(P3[2],2)+'%':'–', `${fmt(A.abs.CUTI)} hari cuti · ${fmt(new Set(rows.filter(r=>r.status==='CUTI').map(r=>r.nik)).size)} orang<span class="tgt ${P3[2]<=cutiCap?'ok':'no'}">Toleransi ≤ ${fmt(cutiCap,0)}% · ${P3[2]<=cutiCap?'masih dalam toleransi':'melebihi toleransi '+fmt(P3[2]-cutiCap,2)+' poin'}</span><span class="tgt-n">1 hari cuti per bulan, sudah dihitung di target kehadiran 96%</span>`, rate(A.abs.CUTI,A.sched), B&&rate(B.abs.CUTI,B.sched), true, P3[2]<=cutiCap?'hub neutral':'hub bad') +
+    tile('% Sakit, izin & tanpa ket.', A.sched?fmt(P3[3],2)+'%':'–', `Sakit ${fmt(A.abs.SAKIT)} · Izin ${fmt(A.abs.IZIN)} · Tanpa keterangan ${fmt(A.abs.LAINNYA)} hari`, rate(sil(A),A.sched), B&&rate(sil(B),B.sched), true) +
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
 
   renderHub(rows, P3[0]);
