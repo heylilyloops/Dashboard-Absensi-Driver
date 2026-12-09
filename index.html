@@ -120,6 +120,8 @@ td.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tile.hub{text-align:center;border:2px solid var(--navy);border-radius:18px}
 .tile.hub .v{font-size:38px}
+.tile .tgt{display:block;margin-top:6px;font-weight:700;font-size:12px}.tile .tgt.ok{color:#15803d}.tile .tgt.no{color:#c81e1e}
+.tile .tgt-n{display:block;font-size:11px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
 .tile.hub.good .v{color:#15803d}.tile.hub.bad .v{color:#c81e1e}.tile.hub.neutral .v{color:#475569}
 .hubtbl td,.hubtbl th{text-align:center}
@@ -234,7 +236,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     <div class="sum3" id="sum"></div>
     <div class="card" style="margin-top:14px">
       <h3>Rekap kehadiran per facility</h3>
-      <div class="desc">Format laporan Hub · total hari kerja = hari wajib masuk (di luar OFF) · warna sel makin pekat = makin banyak hari · % hadir: hijau ≥ 97%, kuning 95–97%, merah &lt; 95% · klik judul kolom untuk mengurutkan</div>
+      <div class="desc">Format laporan Hub · total hari kerja = hari wajib masuk (di luar OFF) · warna sel makin pekat = makin banyak hari · % hadir: hijau = memenuhi target ≥ 96%, merah = di bawah target · klik judul kolom untuk mengurutkan</div>
       <div class="tbl-wrap flat"><table id="tHub" class="hubtbl"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -372,6 +374,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     <details class="more" style="margin-top:22px"><summary>Cara baca &amp; cara hitung</summary>
       <div class="inner card method">
         <b>% Kehadiran</b> = hari driver masuk kerja ÷ hari dia wajib masuk. <b>Hari wajib masuk</b> = semua hari sesuai jadwal, kecuali hari OFF. Contoh: dijadwalkan masuk 26 hari, masuk 23 hari, sakit 1, cuti 2 → kehadiran 23 ÷ 26 = 88%.<br>
+        <b>Target kehadiran ≥ 96%</b>: dalam sebulan dengan 25 hari kerja, driver boleh cuti 1 hari, jadi masuk 24 ÷ 25 = 96% sudah memenuhi target. Di atas 96% = lebih baik dari target. Rumus % kehadiran tidak berubah; toleransi cuti dipakai sebagai dasar target.<br>
         <b>Dihitung masuk:</b> masuk normal (termasuk yang telat), lupa absen tapi ada jam masuk/pulang, dinas dalam kota maupun luar kota (perdin), masuk di hari libur nasional. <b>Dihitung tidak masuk:</b> sakit, cuti, izin (termasuk menikah, melahirkan, duka), mangkir, dan tidak ada keterangan. <b>Tidak dihitung sama sekali:</b> hari OFF dan personel yang mutasi.<br>
         <b>Mangkir</b> = status "Mangkir" dari PeoplePro. Kalau roster yang diisi admin site menunjukkan alasan resmi, status mengikuti roster: AL → cuti, S / SD → sakit, I → izin, O → OFF, LK → perdin luar kota, DK → dinas dalam kota. Roster M (kode mangkir dari admin) tetap mangkir.<br>
         <b>Rata-rata per hari (Senin–Minggu)</b> = jumlah orang di hari itu dirata-rata dari semua tanggal dengan hari yang sama di periode terpilih (misalnya semua hari Senin). Dihitung per site dulu, lalu dijumlahkan, supaya site yang datanya belum update tidak menurunkan angka site lain. <b>MPP</b> = jumlah orang yang tercatat di absensi pada periode terpilih.<br>
@@ -396,6 +399,7 @@ const CONFIG = {
   NORMAL_H: 8,              // jam kerja normal per hari
   LONG_H: 12,               // 8 jam + lembur 4 jam (PP 35/2021) → di atas ini lewat batas
   MAX_DURATION_H: 20,       // durasi kerja > ini dianggap salah input
+  ATT_TARGET: 96,           // target % kehadiran: 24 dari 25 hari kerja (toleransi 1 hari cuti per bulan)
   STREAK_WARN: 7,           // hari kerja berturut-turut: 7–9 perhatian
   STREAK_CRIT: 10,          // ≥ 10 kritis (istirahat mingguan terlewat)
   WEEK_H_WARN: 48,          // jam kerja per minggu > 48 (6 hari × 8 jam) perhatian
@@ -675,7 +679,7 @@ function render(){
   const P3 = roundTo100([A.present, A.abs.ALPA, oth(A)], A.sched);
   $('sum').innerHTML =
     tile('Jumlah orang (MPP)', fmt(A.people.size), jobs, null,null,null) +
-    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk`, att, B&&rate(B.present,B.sched), false, 'hub good') +
+    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${att!=null&&P3[0]>=CONFIG.ATT_TARGET?'ok':'no'}">Target ≥ ${CONFIG.ATT_TARGET}% · ${att==null?'–':P3[0]>=CONFIG.ATT_TARGET?'tercapai':'belum tercapai, kurang '+fmt(CONFIG.ATT_TARGET-P3[0],2)+' poin'}</span><span class="tgt-n">24 dari 25 hari kerja · toleransi 1 hari cuti per bulan</span>`, att, B&&rate(B.present,B.sched), false, att!=null&&P3[0]>=CONFIG.ATT_TARGET?'hub good':'hub bad') +
     tile('% Mangkir', A.sched?fmt(P3[1],2)+'%':'–', `${fmt(mkOrg)} orang · total ${fmt(A.abs.ALPA)} hari tidak masuk tanpa izin${mkFix?` · ${fmt(mkFix)} hari "Mangkir" PeoplePro dikoreksi ikut roster (cuti/sakit/izin/OFF/dinas)`:''}`, rate(A.abs.ALPA,A.sched), B&&rate(B.abs.ALPA,B.sched), true, A.abs.ALPA?'hub bad':'hub good') +
     tile('% Cuti, sakit & izin', A.sched?fmt(P3[2],2)+'%':'–', `Cuti ${fmt(A.abs.CUTI)} · Sakit ${fmt(A.abs.SAKIT)} · Izin ${fmt(A.abs.IZIN)} · Tanpa keterangan ${fmt(A.abs.LAINNYA)}`, rate(oth(A),A.sched), B&&rate(oth(B),B.sched), true) +
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
@@ -715,7 +719,7 @@ function renderTrend(){
   const L = keys.map(k=>lbl(k)+(partial(k)?'*':''));
   const legend = S => S.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('');
   $('trLg1').innerHTML = legend(S1); $('trLg2').innerHTML = legend(S2);
-  lineChart($('cTr1'), L, S1, {dec:1, pad:0.5, max:100});
+  lineChart($('cTr1'), L, S1, {dec:1, pad:0.5, max:100, target:CONFIG.ATT_TARGET});
   lineChart($('cTr2'), L, S2, {dec:2, zero:true});
   $('trDesc').innerHTML = `Seluruh data yang tersedia (tidak ikut filter tanggal, ikut filter site / facility / jabatan) · % dari hari wajib masuk · ${TR.mode==='W'?'minggu dimulai Senin, 16 minggu terakhir · ':''}* = periode belum penuh (data sampai ${dLbl(lastD)})`;
   const T = keys.map((k,i)=>({k, l:L[i], sched:A[i].sched, present:A[i].present, att:A[i].sched?A[i].present/A[i].sched*100:null,
@@ -737,7 +741,7 @@ function lineChart(el, labels, series, o={}){
   const m = {t:16, r:14, b:26, l:46}, pw=W-m.l-m.r, ph=H-m.t-m.b;
   const vals = series.flatMap(x=>x.v).filter(v=>v!=null);
   if(!vals.length){ el.innerHTML='<div class="desc">Tidak ada data</div>'; return; }
-  let lo = o.zero ? 0 : Math.min(...vals), hi = Math.max(...vals);
+  let lo = o.zero ? 0 : Math.min(...vals, o.target??Infinity), hi = Math.max(...vals, o.target??-Infinity);
   if(!o.zero){ lo -= (o.pad||0); hi += (o.pad||0)*0.4; } else hi *= 1.12;
   const span = hi-lo || 1, raw = span/4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
@@ -749,6 +753,7 @@ function lineChart(el, labels, series, o={}){
   const every = Math.ceil(n/ (W<500?6:10));
   labels.forEach((l,i)=>{ if((i%every===0 && (n-1-i>=every||i===n-1)) || i===n-1) g += `<text x="${x(i)}" y="${H-8}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}" font-size="11" fill="var(--ink-2)">${l}</text>`; });
   let ls='';
+  if(o.target!=null) ls += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#15803d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-m.r}" y="${y(o.target)-5}" text-anchor="end" font-size="11" font-weight="600" fill="#15803d">Target ${o.target}%</text>`;
   series.slice().reverse().forEach(sr=>{   // seri pertama (Total) digambar paling atas
     let d='', pen=false; sr.v.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i)+','+y(v)+' '; pen=true; });
     ls += `<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -777,7 +782,7 @@ function renderHub(rows, totAtt){
   const tot = mk(rows, 'GRAND TOTAL'); tot.site=''; if(totAtt!=null) tot.att=totAtt; tot._st=false;
   const mx = k => Math.max(1, ...data.map(d=>d[k]));
   const heat = (k, rgb) => r => { if(r._st===false || !r[k]) return ''; const a = 0.12 + 0.7*r[k]/mx(k); return `background:rgba(${rgb},${a.toFixed(2)});${a>0.55?'color:#fff;':''}`; };
-  const attSt = r => r.att==null ? '' : `color:${r.att>=97?'#15803d':r.att>=95?'#b45309':'#c81e1e'};font-weight:600`;
+  const attSt = r => r.att==null ? '' : `color:${r.att>=CONFIG.ATT_TARGET?'#15803d':'#c81e1e'};font-weight:600`;
   sortTable('tHub', [
     {k:'_no', l:'No', f:r=>r._st===false?'':''},
     {k:'g', l:'Facility', al:'l', f:r=>`<b>${r.g}</b>`},
@@ -1126,7 +1131,7 @@ const CHIPS = [
   ['all','Semua', p=>true, 'nama', true],
   ['mangkir','Mangkir', p=>p.mangkir>0, 'mangkir', false],
   ['watch',`Sering tidak masuk (≥ ${CONFIG.WATCH_MIN} hari)`, p=>p.absent-p.cuti>=CONFIG.WATCH_MIN, 'absent', false],
-  ['att','Kehadiran < 90%', p=>p.att!=null&&p.att<90, 'att', true],
+  ['att','Kehadiran < target 96%', p=>p.att!=null&&p.att<CONFIG.ATT_TARGET, 'att', true],
   ['long','Kerja > 12 jam ≥ 5x', p=>p.long12>=5, 'long12', false],
 ];
 function people(rows){
