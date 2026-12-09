@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T17:06+07:00",
+  "updated_at": "2026-12-09T21:32+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
@@ -17,8 +17,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32042,
-        "kept": 9283,
+        "rows": 32140,
+        "kept": 9379,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -68,11 +68,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-08"
+        "date_max": "2026-12-09"
       },
       "AHI JABABEKA": {
-        "rows": 33719,
-        "kept": 10274,
+        "rows": 33827,
+        "kept": 10379,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -124,11 +124,11 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-08"
+        "date_max": "2026-12-09"
       },
       "KLS JABABEKA": {
-        "rows": 10017,
-        "kept": 3163,
+        "rows": 10058,
+        "kept": 3204,
         "missing_cols": [
           "OLF"
         ],
@@ -173,7 +173,7 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-08"
+        "date_max": "2026-12-09"
       },
       "HCI CIKUPA": {
         "rows": 24319,
@@ -230,8 +230,8 @@
         "date_max": "2026-12-08"
       },
       "CORP SIDOARJO": {
-        "rows": 16404,
-        "kept": 4733,
+        "rows": 16451,
+        "kept": 4780,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -280,7 +280,7 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-08"
+        "date_max": "2026-12-09"
       },
       "CORP TALLO": {
         "rows": 18062,
@@ -390,10 +390,15 @@
       }
     },
     "errors": [],
-    "rows_all": 40027,
-    "rows": 3349
+    "rows_all": 40316,
+    "rows": 3371
   },
   "sources": {
+    "NDC Cikupa": {
+      "duplicate_columns": [
+        "ABSEN IN"
+      ]
+    },
     "RDC Tallo": {
       "status": "ok",
       "tab": "Data Kehadiran_RDC Makassar",
