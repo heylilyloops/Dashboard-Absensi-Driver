@@ -268,8 +268,23 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap"><table id="tRsDrv"></table></div>
     </div>
 
-    <!-- 3 -->
-    <div class="sec-title"><h2>3 · Lama Kerja per Hari</h2><span>dari absen masuk sampai absen pulang · normal 8 jam, lembur maksimal 4 jam sehari (PP 35/2021)</span></div>
+    <!-- TIDAK MASUK BERTURUT -->
+    <div class="sec-title" id="absen"><h2>3 · Tidak Masuk Berturut-turut</h2><span>rangkaian hari tidak masuk (cuti, sakit, izin, mangkir, tanpa keterangan) tanpa diselingi hari kerja · hari OFF di tengahnya (maks. 2 hari) dilewati, tidak memutus dan tidak dihitung · mangkir 5 hari kerja berturut-turut = dasar PHK kualifikasi mengundurkan diri (PP 35/2021 Ps. 36 huruf j, setelah 2x pemanggilan tertulis)</span></div>
+    <div class="sum" id="abSum"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Rangkaian tidak masuk per orang</h3>
+      <div class="desc">Satu baris = satu rangkaian (minimal 2 hari tidak masuk berturut-turut) yang menyentuh periode terpilih · ■ merah = mangkir ≥ 5 hari berturut · ▲ kuning = mangkir 3–4 hari berturut atau tanpa keterangan ≥ 3 hari · klik judul kolom untuk mengurutkan</div>
+      <div class="tbl-tools">
+        <div class="chips" id="abChips"></div>
+        <input id="abQ" placeholder="Cari nama atau NIK…">
+        <span class="count" id="abCount"></span>
+        <button class="btn" id="btnAbCsv">Download CSV</button>
+      </div>
+      <div class="tbl-wrap"><table id="tAb"></table></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="sec-title"><h2>4 · Lama Kerja per Hari</h2><span>dari absen masuk sampai absen pulang · normal 8 jam, lembur maksimal 4 jam sehari (PP 35/2021)</span></div>
     <div class="card">
       <h3>Rata-rata jumlah driver menurut lama kerja</h3>
       <div class="desc">Isi = rata-rata jumlah orang per hari di tiap rentang jam · hanya hari yang absen masuk & pulangnya lengkap · baris &gt; 12 jam: makin merah = makin banyak</div>
@@ -277,7 +292,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
 
     <!-- 4 -->
-    <div class="sec-title" id="lk"><h2>4 · Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
+    <div class="sec-title" id="lk"><h2>5 · Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
     <div class="sum" id="lkSum"></div>
     <div class="grid2" style="margin-top:14px">
       <div class="card">
@@ -325,7 +340,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
 
     <!-- 5 -->
-    <div class="sec-title" id="daftar"><h2>5 · Daftar Driver</h2><span>pilih kategori untuk melihat siapa yang perlu ditindaklanjuti · klik judul kolom untuk mengurutkan</span></div>
+    <div class="sec-title" id="daftar"><h2>6 · Daftar Driver</h2><span>pilih kategori untuk melihat siapa yang perlu ditindaklanjuti · klik judul kolom untuk mengurutkan</span></div>
     <div class="card">
       <div class="tbl-tools">
         <div class="chips" id="chips"></div>
@@ -547,11 +562,13 @@ function setupFilters(){
     const s=$('fSite').value; opts($('fFac'), uniq(ROWS.filter(r=>!s||r.site===s).map(r=>r.fac)), 'Semua facility'); render();
   });
   $('btnReset').onclick = ()=>{ setDefaultDates(); ['fSite','fFac','fJob'].forEach(i=>$(i).value=''); opts($('fFac'),uniq(ROWS.map(r=>r.fac)),'Semua facility');
-    TBL.chip='all'; $('q').value=''; LK.chip='all'; LK.q=''; $('lkQ').value=''; RS.chip='all'; RS.q=''; $('rsQ').value=''; render(); };
+    TBL.chip='all'; $('q').value=''; LK.chip='all'; LK.q=''; $('lkQ').value=''; RS.chip='all'; RS.q=''; $('rsQ').value=''; AB.chip='all'; AB.q=''; $('abQ').value=''; render(); };
   $('q').addEventListener('input',renderPersonTable);
   $('btnCsv').onclick = downloadCsv;
   $('lkQ').addEventListener('input',()=>{ LK.q=$('lkQ').value; renderLkTable(); });
   $('rsQ').addEventListener('input',()=>{ RS.q=$('rsQ').value; renderRsTable(); });
+  $('abQ').addEventListener('input',()=>{ AB.q=$('abQ').value; renderAbTable(); });
+  $('btnAbCsv').onclick = downloadAbCsv;
   $('btnLkCsv').onclick = downloadLkCsv;
 }
 function filtered(from,to){
@@ -645,6 +662,7 @@ function render(){
   renderAttDow(rows);
   renderStatDow(rows);
   renderRoster2(rows);
+  renderAbs();
   renderDur(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
@@ -901,7 +919,86 @@ function renderRsTable(){
   ], list, {empty:'Tidak ada orang di kategori ini'});
 }
 
-/* ---- 3 · LAMA KERJA PER HARI ---- */
+/* ---- 3 · TIDAK MASUK BERTURUT-TURUT ---- */
+let AB = {chip:'all', q:'', runs:[], shown:[]};
+const ABS_ST = ['CUTI','SAKIT','IZIN','ALPA','LAINNYA'];
+const AB_SHORT = {CUTI:'Cuti',SAKIT:'Sakit',IZIN:'Izin',ALPA:'Mangkir',LAINNYA:'Tanpa ket.'};
+function buildAbsRuns(){
+  const byP = {}; ROWS.forEach(r=>(byP[r.site+'|'+r.nik]||(byP[r.site+'|'+r.nik]=[])).push(r));
+  const siteMax = {}; ROWS.forEach(r=>{ if(!siteMax[r.site]||r.date>siteMax[r.site]) siteMax[r.site]=r.date; });
+  const runs = [];
+  Object.values(byP).forEach(list=>{
+    list.sort((a,b)=>a.date<b.date?-1:1);
+    let cur=null, prev=null, pendOff=0, mk=0;
+    const close = (ongoing, backTo) => { if(cur && cur.n>=2){ cur.ongoing=ongoing; cur.backTo=backTo||null; runs.push(cur); } cur=null; pendOff=0; mk=0; };
+    list.forEach(r=>{
+      if(prev && dayDiff(prev.date, r.date)!==1) close(false, null);   // ada tanggal kosong -> putus
+      const absent = !r.work && !r.present && ABS_ST.includes(r.status);
+      if(absent){
+        if(!cur){ cur={site:r.site,fac:r.fac,nik:r.nik,nama:r.nama,job:r.job,start:r.date,end:r.date,n:0,off:0,c:{},days:[],maxM:0,maxL:0}; }
+        cur.off += pendOff; pendOff=0;
+        cur.n++; cur.end=r.date; cur.c[r.status]=(cur.c[r.status]||0)+1; cur.days.push([r.date,r.status]);
+        mk = r.status==='ALPA' ? mk+1 : 0; if(mk>cur.maxM) cur.maxM=mk;
+        cur._l = r.status==='LAINNYA' ? (cur._l||0)+1 : 0; if(cur._l>cur.maxL) cur.maxL=cur._l;
+      } else if(r.status==='OFF' && cur && pendOff<2){ pendOff++; }   // OFF di tengah rangkaian (maks 2 hari, mis. akhir pekan): dilewati
+      else if(r.status==='OFF' && cur){ close(false, null); }        // OFF > 2 hari: rangkaian dianggap putus
+      else close(false, r.date);
+      prev=r;
+    });
+    const last = list[list.length-1];
+    if(cur) close(last.date===siteMax[last.site], null);
+  });
+  runs.forEach(u=>{
+    u.lvl = u.maxM>=5 ? 'r' : (u.maxM>=3 || u.maxL>=3) ? 'a' : 'g';
+    // ringkas per segmen status: "Sakit 12–14 Nov · Mangkir 15 Nov"
+    const seg=[]; u.days.forEach(([d,st])=>{ const s=seg[seg.length-1]; if(s&&s.st===st) s.e=d; else seg.push({st,b:d,e:d}); });
+    u.detail = seg.map(s=>`${AB_SHORT[s.st]} ${s.b===s.e?dLbl(s.b):dLbl(s.b)+'–'+dLbl(s.e)}`).join(' · ');
+    u.main = Object.entries(u.c).sort((a,b)=>b[1]-a[1])[0][0];
+    u.cal = dayDiff(u.start,u.end)+1;
+  });
+  AB.runs = runs;
+}
+function renderAbs(){
+  const from=$('fFrom').value, to=$('fTo').value, s=$('fSite').value, fa=$('fFac').value, j=$('fJob').value;
+  const R = AB.runs.filter(u=>(u.job==='DRIVER'||u.job==='ASST DRIVER') && u.end>=from && u.start<=to && (!s||u.site===s) && (!fa||u.fac===fa) && (!j||u.job===j));
+  AB.list = R;
+  const ppl = f => new Set(R.filter(f).map(u=>u.site+'|'+u.nik)).size;
+  const top = R.slice().sort((a,b)=>b.n-a.n)[0];
+  const onM = R.filter(u=>u.ongoing && u.maxM>=3);
+  $('abSum').innerHTML = [
+    tile('Masih tidak masuk saat ini', fmt(ppl(u=>u.ongoing)), `orang yang rangkaian tidak masuknya belum putus sampai data terakhir · ${fmt(onM.length)} di antaranya mangkir ≥ 3 hari`, null,null,null, onM.length?'hub bad':'hub neutral'),
+    tile('Mangkir ≥ 5 hari kerja berturut', fmt(ppl(u=>u.maxM>=5)), `orang di periode ini · perlu 2x surat panggilan tertulis (PP 35/2021 Ps. 36 j)`, null,null,null, ppl(u=>u.maxM>=5)?'hub bad':'hub good'),
+    tile('Tidak masuk ≥ 2 hari berturut', fmt(ppl(()=>true)), `orang · ${fmt(R.length)} rangkaian · ${fmt(ppl(u=>u.n>=5))} orang ≥ 5 hari`, null,null,null, 'hub neutral'),
+    tile('Rangkaian terpanjang', top?fmt(top.n)+' hari':'–', top?`${top.nama} · ${top.site} · ${top.detail}`:'tidak ada', null,null,null, 'hub neutral'),
+  ].join('');
+  renderAbTable();
+}
+function renderAbTable(){
+  const R = AB.list||[];
+  const CH = [['all','Semua',u=>true,'n'],['now','Masih berlanjut',u=>u.ongoing,'n'],['m5','Mangkir ≥ 5 hari berturut',u=>u.maxM>=5,'maxM'],
+    ['m3','Mangkir ≥ 3 hari berturut',u=>u.maxM>=3,'maxM'],['l3','Tanpa ket. ≥ 3 hari',u=>u.maxL>=3,'n'],['sakit','Sakit ≥ 3 hari',u=>(u.c.SAKIT||0)>=3,'n'],['cuti','Ada cuti',u=>(u.c.CUTI||0)>0,'n']];
+  $('abChips').innerHTML = CH.map(([k,l,f])=>`<button class="chip ${AB.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(R.filter(f).length)}</span></button>`).join('');
+  $('abChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ AB.chip=b.dataset.k; const c=CH.find(c=>c[0]===AB.chip); SORT.tAb={k:c[3],asc:false}; renderAbTable(); });
+  const c = CH.find(c=>c[0]===AB.chip)||CH[0], q=AB.q.toLowerCase();
+  const list = R.filter(u=>c[2](u) && (!q||u.nama.toLowerCase().includes(q)||u.nik.toLowerCase().includes(q)));
+  $('abCount').textContent = `${fmt(list.length)} rangkaian · ${fmt(new Set(list.map(u=>u.nik)).size)} orang`;
+  if(!SORT.tAb) SORT.tAb = {k:'n', asc:false};
+  AB.shown = sortTable('tAb', [
+    {k:'nama', l:'Nama', al:'l', f:u=>`${u.nama}${sub(u.nik)}`}, {k:'site', l:'Site', al:'l'}, {k:'fac', l:'Facility', al:'l'}, {k:'job', l:'Jabatan', al:'l'},
+    {k:'n', l:'Hari tidak masuk berturut', f:u=>(u.lvl==='g'?`<b>${fmt(u.n)} hari</b>`:badge(u.n,u.lvl,fmt(u.n)+' hari'))+sub(`${dLbl(u.start)} – ${dLbl(u.end)}${u.off?` · ${u.off} hari OFF di tengah`:''}`)},
+    {k:'maxM', l:'Mangkir berturut', f:u=>u.maxM>=3?`<span class="pill ${u.maxM>=5?'r':'a'}">${u.maxM} hari</span>`:u.maxM?`${u.maxM} hari`:'0'},
+    {k:'main', l:'Rincian', al:'l', v:u=>u.detail, f:u=>`<span style="font-size:12px">${u.detail}</span>`},
+    {k:'start', l:'Status', al:'l', v:u=>u.ongoing?'0':'1'+u.end, f:u=>u.ongoing?'<b style="color:#b91c1c">Masih tidak masuk</b>':(u.backTo?`Masuk lagi ${dLbl(u.backTo)}`:'Selesai')},
+  ], list, {empty:'Tidak ada rangkaian di kategori ini'});
+}
+function downloadAbCsv(){
+  const head=['NIK','Nama','Site','Facility','Jabatan','Hari tidak masuk berturut','Mulai','Sampai','Hari OFF di tengah','Cuti','Sakit','Izin','Mangkir','Tanpa keterangan','Mangkir berturut terpanjang','Rincian','Status'];
+  const rows=(AB.shown||[]).map(u=>[u.nik,`"${u.nama}"`,u.site,u.fac,u.job,u.n,u.start,u.end,u.off,u.c.CUTI||0,u.c.SAKIT||0,u.c.IZIN||0,u.c.ALPA||0,u.c.LAINNYA||0,u.maxM,`"${u.detail}"`,u.ongoing?'Masih tidak masuk':(u.backTo?'Masuk lagi '+u.backTo:'Selesai')]);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(r=>r.join(','))].join('\n')],{type:'text/csv'}));
+  a.download=`tidak_masuk_berturut_${$('fFrom').value}_${$('fTo').value}.csv`; a.click();
+}
+
+/* ---- 4 · LAMA KERJA PER HARI ---- */
 function renderDur(rows){
   const dr = rows.filter(r=>r.dur!=null);
   const D = dowAvg(dr, r=>bandOf(r.dur));
@@ -1167,7 +1264,7 @@ function downloadLkCsv(){
 /* ================= LOAD ================= */
 function parseText(txt){ return Papa.parse(txt,{header:true,skipEmptyLines:true}).data; }
 function boot(raw, updLabel){
-  prepare(raw); buildStreaks(); buildTrips();
+  prepare(raw); buildStreaks(); buildAbsRuns(); buildTrips();
   if(!ROWS.length){ $('state').innerHTML='<b>Data kosong.</b> Cek file CSV di folder data/.'; return; }
   $('state').classList.add('hidden'); $('app').classList.remove('hidden');
   $('upd').innerHTML = updLabel;
