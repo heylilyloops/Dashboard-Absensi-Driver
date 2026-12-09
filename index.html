@@ -128,8 +128,9 @@ td.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tile.hub{text-align:center;border:2px solid var(--navy);border-radius:18px}
 .tile.hub .v{font-size:38px}
-.tile .tgt{display:block;margin-top:6px;font-weight:700;font-size:12px}.tile .tgt.ok{color:#15803d}.tile .tgt.no{color:#c81e1e}
-.tile .tgt-n{display:block;font-size:11px;color:var(--muted)}
+.tile .tgt{display:inline-block;margin-top:10px;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;line-height:1.25}
+.tile .tgt.ok{color:#fff;background:#15803d}.tile .tgt.no{color:#fff;background:#c81e1e}
+.tile .tgt-n{display:block;font-size:12px;color:var(--ink-2);margin-top:6px}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
 .tile.hub.good .v{color:#15803d}.tile.hub.bad .v{color:#c81e1e}.tile.hub.neutral .v{color:#475569}
 .hubtbl td,.hubtbl th{text-align:center}
@@ -695,9 +696,9 @@ function render(){
   const cutiCap = 100 - CONFIG.ATT_TARGET;   // jatah cuti yang sudah dihitung di target (1 dari 25 hari kerja = 4%)
   $('sum').innerHTML =
     tile('Jumlah orang (MPP)', fmt(A.people.size), jobs, null,null,null) +
-    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${att!=null&&P3[0]>=CONFIG.ATT_TARGET?'ok':'no'}">Target ≥ ${CONFIG.ATT_TARGET}% · ${att==null?'–':P3[0]>=CONFIG.ATT_TARGET?'tercapai':'belum tercapai, kurang '+fmt(CONFIG.ATT_TARGET-P3[0],2)+' poin'}</span><span class="tgt-n">24 dari 25 hari kerja · toleransi 1 hari cuti per bulan</span>`, att, B&&rate(B.present,B.sched), false, att!=null&&P3[0]>=CONFIG.ATT_TARGET?'hub good':'hub bad') +
+    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${att!=null&&P3[0]>=CONFIG.ATT_TARGET?'ok':'no'}">${att==null?'–':P3[0]>=CONFIG.ATT_TARGET?`✓ Target ${CONFIG.ATT_TARGET}% tercapai`:`✗ Di bawah target ${CONFIG.ATT_TARGET}% (−${fmt(CONFIG.ATT_TARGET-P3[0],2)})`}</span><span class="tgt-n">24 dari 25 hari kerja · toleransi 1 hari cuti per bulan</span>`, att, B&&rate(B.present,B.sched), false, att!=null&&P3[0]>=CONFIG.ATT_TARGET?'hub good':'hub bad') +
     tile('% Mangkir', A.sched?fmt(P3[1],2)+'%':'–', `${fmt(mkOrg)} orang · total ${fmt(A.abs.ALPA)} hari tidak masuk tanpa izin${mkFix?` · ${fmt(mkFix)} hari "Mangkir" PeoplePro dikoreksi ikut roster (cuti/sakit/izin/OFF/dinas)`:''}`, rate(A.abs.ALPA,A.sched), B&&rate(B.abs.ALPA,B.sched), true, A.abs.ALPA?'hub bad':'hub good') +
-    tile('% Cuti', A.sched?fmt(P3[2],2)+'%':'–', `${fmt(A.abs.CUTI)} hari cuti · ${fmt(new Set(rows.filter(r=>r.status==='CUTI').map(r=>r.nik)).size)} orang<span class="tgt ${P3[2]<=cutiCap?'ok':'no'}">Toleransi ≤ ${fmt(cutiCap,0)}% · ${P3[2]<=cutiCap?'masih dalam toleransi':'melebihi toleransi '+fmt(P3[2]-cutiCap,2)+' poin'}</span><span class="tgt-n">1 hari cuti per bulan, sudah dihitung di target kehadiran 96%</span>`, rate(A.abs.CUTI,A.sched), B&&rate(B.abs.CUTI,B.sched), true, P3[2]<=cutiCap?'hub neutral':'hub bad') +
+    tile('% Cuti', A.sched?fmt(P3[2],2)+'%':'–', `${fmt(A.abs.CUTI)} hari cuti · ${fmt(new Set(rows.filter(r=>r.status==='CUTI').map(r=>r.nik)).size)} orang<span class="tgt ${P3[2]<=cutiCap?'ok':'no'}">${P3[2]<=cutiCap?`✓ Dalam toleransi ${fmt(cutiCap,0)}%`:`✗ Lewat toleransi ${fmt(cutiCap,0)}% (+${fmt(P3[2]-cutiCap,2)})`}</span><span class="tgt-n">1 hari cuti per bulan, sudah dihitung di target kehadiran 96%</span>`, rate(A.abs.CUTI,A.sched), B&&rate(B.abs.CUTI,B.sched), true, P3[2]<=cutiCap?'hub neutral':'hub bad') +
     tile('% Sakit, izin & tanpa ket.', A.sched?fmt(P3[3],2)+'%':'–', `Sakit ${fmt(A.abs.SAKIT)} · Izin ${fmt(A.abs.IZIN)} · Tanpa keterangan ${fmt(A.abs.LAINNYA)} hari`, rate(sil(A),A.sched), B&&rate(sil(B),B.sched), true) +
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
 
