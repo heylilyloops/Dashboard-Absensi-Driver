@@ -95,6 +95,8 @@ tfoot td{font-weight:700;background:#f8fafc;position:sticky;bottom:0;border-top:
 #tBand tbody{counter-reset:bandno}
 #tBand tbody tr td:first-child::before{counter-increment:bandno;content:counter(bandno)}
 #tBand td{cursor:default}
+.absd{font-size:12px;line-height:1.45;min-width:260px;max-width:420px;white-space:normal}
+.absd b{font-weight:600}
 #tHub tbody{counter-reset:hubno}
 #tHub tbody tr td:first-child::before{counter-increment:hubno;content:counter(hubno)}
 #tHub td.l b{font-weight:600}
@@ -512,7 +514,8 @@ function prepare(raw){
       site: SITE_LABEL[r['SITE']] || r['SITE'] || '', nik: String(r['NIK']).trim(), nama: String(r['NAMA']||'').trim(),
       job: normJob(r['JOBDESK']), fac: String(r['FACILITY']||'').trim().replace(/^KLO\b/i,'KLS'), date: normDate(r['ABSEN_DATE']),
       ro: String(r['ROSTER']||'').trim().toUpperCase(), pp: codeOf(r['ROSTER PEOPLEPRO']),
-      tin: toMin(r['TIME ABSEN IN']), tout: toMin(r['TIME ABSEN OUT']), status: classify(r)
+      tin: toMin(r['TIME ABSEN IN']), tout: toMin(r['TIME ABSEN OUT']), status: classify(r),
+      desc: String(r['DESCRIPTION']||'').trim()
     };
     // absen "hantu": jam masuk & pulang ada tapi < 60 menit, di hari roster OFF / status Holiday Overtime
     // = sisa absen pulang shift malam hari sebelumnya yang tercatat ulang -> sebenarnya OFF
@@ -1182,6 +1185,26 @@ const CHIPS = [
   ['att','Kehadiran < target 96%', p=>p.att!=null&&p.att<CONFIG.ATT_TARGET, 'att', true],
   ['long','Kerja > 12 jam ≥ 5x', p=>p.long12>=5, 'long12', false],
 ];
+// label alasan tidak masuk untuk daftar driver: pakai keterangan asli (mis. "Sakit dengan Surat Dokter", "Cuti Tahunan")
+const AB_ORDER = {ALPA:0, LAINNYA:1, SAKIT:2, IZIN:3, CUTI:4};
+function absLabel(r){
+  if(r.mkFix) return {st:r.status, t:`${ABS_LBL[r.status]||r.status} (roster ${r.mkFix})`};
+  if(r.status==='ALPA') return {st:'ALPA', t:'Mangkir'};
+  if(r.status==='LAINNYA') return {st:'LAINNYA', t: r.desc ? r.desc : 'Tanpa keterangan'};
+  let t = r.desc || ABS_LBL[r.status] || r.status;
+  t = t.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim();
+  return {st:r.status, t};
+}
+function absDetail(list, html=true){
+  if(!list||!list.length) return '';
+  const g = {}; list.forEach(([d,l])=>{ const k=l.st+'|'+l.t; (g[k]||(g[k]={st:l.st,t:l.t,d:[]})).d.push(d); });
+  return Object.values(g).sort((a,b)=>(AB_ORDER[a.st]??9)-(AB_ORDER[b.st]??9)||b.d.length-a.d.length).map(x=>{
+    x.d.sort(); const seg=[]; x.d.forEach(d=>{ const s=seg[seg.length-1]; if(s&&dayDiff(s.e,d)===1) s.e=d; else seg.push({b:d,e:d}); });
+    const ds = seg.map(s=>s.b===s.e?dLbl(s.b):`${dLbl(s.b)}–${dLbl(s.e)}`).join(', ');
+    const col = x.st==='ALPA'?'#b91c1c':x.st==='LAINNYA'?'#475569':x.st==='SAKIT'?'#c2410c':x.st==='IZIN'?'#a16207':'#1d4ed8';
+    return html ? `<div><b style="color:${col}">${x.t} (${x.d.length})</b> ${ds}</div>` : `${x.t} (${x.d.length}): ${ds}`;
+  }).join(html?'':' | ');
+}
 function people(rows){
   const m={};
   rows.forEach(r=>{
@@ -1192,6 +1215,7 @@ function people(rows){
     if(r.status==='OFF') return;
     p.sched++; if(r.present) p.present++;
     else if(r.status==='SAKIT') p.sakit++; else if(r.status==='CUTI') p.cuti++; else if(r.status==='IZIN') p.izin++; else if(r.status==='ALPA') p.mangkir++; else p.lain++;
+    if(!r.present) (p.absList||(p.absList=[])).push([r.date, absLabel(r)]);
     if(r.dur!=null){ p.durN++; p.durSum+=r.dur; if(r.dur>CONFIG.LONG_H*60) p.long12++; if(r.dur>p.maxDur) p.maxDur=r.dur; }
   });
   return Object.values(m).map(p=>({...p, att:p.sched?p.present/p.sched*100:null, absent:p.sched-p.present, dur:p.durN?p.durSum/p.durN:null, rcP:p.rcCmp?p.rcChg/p.rcCmp*100:null}));
@@ -1205,7 +1229,8 @@ const PCOLS = [
   {k:'site', l:'Site', al:'l'}, {k:'fac', l:'Facility', al:'l'}, {k:'job', l:'Jabatan', al:'l'},
   {k:'sched', l:'Hari wajib masuk'}, {k:'present', l:'Masuk'},
   {k:'att', l:'Kehadiran', f:p=>p.att==null?'–':rel(p.att, CUR&&rate(CUR.A.present,CUR.A.sched), false, 1, '%', 5)},
-  {k:'absent', l:'Tidak masuk', f:p=>p.absent?`${p.absent}${sub(`S${p.sakit} · C${p.cuti} · I${p.izin} · M${p.mangkir}${p.lain?` · T${p.lain}`:''}`)}`:'0'},
+  {k:'absent', l:'Tidak masuk (hari)', f:p=>p.absent?`<b>${p.absent}</b>${sub(`Cuti ${p.cuti} · Sakit ${p.sakit} · Izin ${p.izin} · Mangkir ${p.mangkir}${p.lain?` · Tanpa ket. ${p.lain}`:''}`)}`:'0'},
+  {k:'absWhy', l:'Rincian tidak masuk (alasan & tanggal)', al:'l', v:p=>p.absent, f:p=>p.absent?`<div class="absd">${absDetail(p.absList)}</div>`:'<span style="color:var(--muted)">–</span>'},
   {k:'mangkir', l:'Mangkir', f:p=>p.mangkir?`<span class="pill r">${p.mangkir}</span>`:'0'},
   {k:'dur', l:'Rata-rata lama kerja', f:p=>hhmm(p.dur)},
   {k:'long12', l:'Kerja > 12 jam (hari)', f:p=>p.long12?`${p.long12}${sub('terlama '+hhmm(p.maxDur))}`:'0'},
@@ -1221,8 +1246,8 @@ function renderPersonTable(){
   PERSON._shown = sortTable('tPerson', PCOLS, list, {empty:'Tidak ada driver di kategori ini'});
 }
 function downloadCsv(){
-  const head=['NIK','Nama','Site','Facility','Jabatan','Hari wajib masuk','Masuk','Kehadiran %','Sakit','Cuti','Izin','Mangkir','Tanpa keterangan','Rata-rata lama kerja','Kerja > 12 jam (hari)','Kerja terlama','Hari luar kota (trip)','Kerja berturut terpanjang (hari)'];
-  const rows = (PERSON._shown||[]).map(p=>[p.nik,`"${p.nama}"`,p.site,p.fac,p.job,p.sched,p.present,p.att==null?'':p.att.toFixed(1),p.sakit,p.cuti,p.izin,p.mangkir,p.lain,hhmm(p.dur),p.long12,hhmm(p.maxDur||null),p.lkDays,p.maxS]);
+  const head=['NIK','Nama','Site','Facility','Jabatan','Hari wajib masuk','Masuk','Kehadiran %','Sakit','Cuti','Izin','Mangkir','Tanpa keterangan','Rincian tidak masuk','Rata-rata lama kerja','Kerja > 12 jam (hari)','Kerja terlama','Hari luar kota (trip)','Kerja berturut terpanjang (hari)'];
+  const rows = (PERSON._shown||[]).map(p=>[p.nik,`"${p.nama}"`,p.site,p.fac,p.job,p.sched,p.present,p.att==null?'':p.att.toFixed(1),p.sakit,p.cuti,p.izin,p.mangkir,p.lain,`"${absDetail(p.absList,false)}"`,hhmm(p.dur),p.long12,hhmm(p.maxDur||null),p.lkDays,p.maxS]);
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(r=>r.join(','))].join('\n')],{type:'text/csv'}));
   a.download=`daftar_driver_${$('fFrom').value}_${$('fTo').value}.csv`; a.click();
 }
