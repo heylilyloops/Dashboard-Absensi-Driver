@@ -92,6 +92,9 @@ tfoot td{font-weight:700;background:#f8fafc;position:sticky;bottom:0;border-top:
 .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
 @media(max-width:900px){.tr-grid{grid-template-columns:1fr}}
 .tr-h{font-size:13px;font-weight:600;color:var(--ink)}
+.sd-legend .lg-tgt{color:#15803d;font-weight:700}
+.sd-legend .lg-tgt i{width:22px;height:0;border-top:2px dashed #15803d;border-radius:0;vertical-align:3px;background:none}
+.sd-legend .lg-tgt em{font-style:normal;font-weight:400;color:var(--muted)}
 #tBand tbody{counter-reset:bandno}
 #tBand tbody tr td:first-child::before{counter-increment:bandno;content:counter(bandno)}
 #tBand td{cursor:default}
@@ -768,7 +771,7 @@ function renderTrend(){
   const S2 = ['CUTI','SAKIT','IZIN','ALPA','LAINNYA'].map(k=>({l:k==='IZIN'?'Izin':ABS_LBL[k]==='Tidak ada keterangan'?'Tanpa ket.':ABS_LBL[k], c:ABS_CLR[k], v:A.map(a=>a.sched?a.abs[k]/a.sched*100:null)}));
   const L = keys.map(k=>lbl(k)+(partial(k)?'*':''));
   const legend = S => S.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('');
-  $('trLg1').innerHTML = legend(S1); $('trLg2').innerHTML = legend(S2);
+  $('trLg1').innerHTML = legend(S1) + `<span class="lg-tgt"><i></i>Target ≥ ${CONFIG.ATT_TARGET}% <em>(area hijau = memenuhi target)</em></span>`; $('trLg2').innerHTML = legend(S2);
   lineChart($('cTr1'), L, S1, {dec:1, pad:0.5, max:100, target:CONFIG.ATT_TARGET});
   lineChart($('cTr2'), L, S2, {dec:2, zero:true});
   $('trDesc').innerHTML = `Seluruh data yang tersedia (tidak ikut filter tanggal, ikut filter site / facility / jabatan) · % dari hari wajib masuk · ${TR.mode==='W'?'minggu dimulai Senin, 16 minggu terakhir · ':''}* = periode belum penuh (data sampai ${dLbl(lastD)})`;
@@ -817,15 +820,19 @@ function lineChart(el, labels, series, o={}){
   for(let v=lo; v<=hi+1e-9; v+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v-lo)<1e-9?'#cbd5e1':'var(--grid)'}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v,dec)}%</text>`;
   const every = Math.ceil(n/ (W<500?6:10));
   labels.forEach((l,i)=>{ if((i%every===0 && (n-1-i>=every||i===n-1)) || i===n-1) g += `<text x="${x(i)}" y="${H-8}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}" font-size="11" fill="var(--ink-2)">${l}</text>`; });
-  let ls='';
-  if(o.target!=null) ls += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(o.target)}" y2="${y(o.target)}" stroke="#15803d" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${m.l+6}" y="${y(o.target)+14}" text-anchor="start" font-size="11" font-weight="600" fill="#15803d" paint-order="stroke" stroke="#fff" stroke-width="3">Target ${o.target}%</text>`;
+  let ls='', tgtPill='';
+  if(o.target!=null){   // zona hijau = memenuhi target, garis target tebal + label berbentuk pil
+    const yt=y(o.target), lbl=`Target ≥ ${o.target}%`, tw=lbl.length*6.6+16;
+    ls += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${Math.max(0,yt-m.t)}" fill="rgba(21,128,61,.07)"/>`
+        + `<line x1="${m.l}" x2="${W-m.r}" y1="${yt}" y2="${yt}" stroke="#15803d" stroke-width="2" stroke-dasharray="8 5"/>`
+      ; }
   series.slice().reverse().forEach(sr=>{   // seri pertama (Total) digambar paling atas
     const runs=[[]]; sr.v.forEach((v,i)=>{ if(v==null){ if(runs[runs.length-1].length) runs.push([]); return; } runs[runs.length-1].push([x(i),y(v)]); });
     const d = runs.map(smoothPath).join(' ');
     ls += `<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
     sr.v.forEach((v,i)=>{ if(v!=null) ls += `<circle cx="${x(i)}" cy="${y(v)}" r="${n>12?3:4}" fill="${sr.c}" stroke="#fff" stroke-width="2"/>`; });
   });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${g}${ls}<line class="xh" y1="${m.t}" y2="${m.t+ph}" stroke="#94a3b8" stroke-dasharray="3 3" style="display:none"/><rect class="hitall" x="${m.l-10}" y="${m.t}" width="${pw+20}" height="${ph}" fill="transparent"/></svg><div class="sd-tip"></div>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${g}${ls}${tgtPill}<line class="xh" y1="${m.t}" y2="${m.t+ph}" stroke="#94a3b8" stroke-dasharray="3 3" style="display:none"/><rect class="hitall" x="${m.l-10}" y="${m.t}" width="${pw+20}" height="${ph}" fill="transparent"/></svg><div class="sd-tip"></div>`;
   const svg=el.querySelector('svg'), tip=el.querySelector('.sd-tip'), xh=el.querySelector('.xh'), hit=el.querySelector('.hitall');
   hit.onmousemove = ev => {
     const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
