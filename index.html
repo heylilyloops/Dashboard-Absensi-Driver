@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring Absensi Driver</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <style>
 :root{
@@ -17,9 +17,9 @@
   --radius:12px;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{font-variant-numeric:tabular-nums;margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.mono{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:var(--navy);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 header h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 header .sub{font-size:12.5px;color:#c7d2fe;margin-top:2px}
@@ -103,8 +103,8 @@ tfoot td{font-weight:700;background:#f8fafc;position:sticky;bottom:0;border-top:
 #tHub tbody{counter-reset:hubno}
 #tHub tbody tr td:first-child::before{counter-increment:hubno;content:counter(hubno)}
 #tHub td.l b{font-weight:600}
-td.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;font-family:"JetBrains Mono",monospace}
+td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pill.g{background:#e7f6e7;color:var(--good-ink)}
 .pill.a{background:#fff4dc;color:#8a5a00}
 .pill.r{background:#fde8e8;color:#a32424}
@@ -174,7 +174,7 @@ details.more>.inner{margin-top:8px}
 .chip{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;padding:5px 12px;cursor:pointer}
 .chip:hover{background:#f1f5f9}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.chip .c{font-family:"JetBrains Mono",monospace;font-size:11.5px;opacity:.8;margin-left:4px}
+.chip .c{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;opacity:.8;margin-left:4px}
 .tsite{font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
 .tsite button{font:inherit;font-size:12px;border:0;background:#eef2ff;color:var(--navy);border-radius:999px;padding:2px 8px;cursor:pointer;font-weight:700}
 .dq{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
