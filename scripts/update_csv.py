@@ -105,6 +105,26 @@ def norm_time(v):
     return s
 
 
+def dedup_cols(df, title):
+    """Kolom dengan nama sama (mis. admin menambah kolom DESCRIPTION kedua) digabung:
+    pakai kolom pertama, sel yang kosong diisi dari kolom berikutnya. Kolom tanpa judul dibuang."""
+    df = df.loc[:, [str(c).strip() != "" for c in df.columns]]
+    dup = sorted({c for c in df.columns if list(df.columns).count(c) > 1})
+    if not dup:
+        return df
+    print(f"  {title}: kolom dobel digabung -> {dup}")
+    SRC_INFO.setdefault(title, {})["duplicate_columns"] = dup
+    out = {}
+    for c in dict.fromkeys(df.columns):
+        block = df.loc[:, df.columns == c]
+        col = block.iloc[:, 0].astype(str).replace({"nan": "", "None": ""})
+        for i in range(1, block.shape[1]):
+            nxt = block.iloc[:, i].astype(str).replace({"nan": "", "None": ""})
+            col = col.where(col.str.strip() != "", nxt)
+        out[c] = col
+    return pd.DataFrame(out, index=df.index)
+
+
 def fix_layout(df, title):
     """Samakan tab yang formatnya beda (mis. RDC Tallo) dengan format NDC."""
     for c in COLUMNS:
@@ -240,7 +260,7 @@ def main():
             date_time_render_option="SERIAL_NUMBER",
         )
         header = [str(h).strip() for h in rows[0]]
-        master = pd.DataFrame(rows[1:], columns=header)
+        master = dedup_cols(pd.DataFrame(rows[1:], columns=header), title)
         if df is None:
             df = master
         elif "DESCRIPTION" in master.columns:
@@ -258,6 +278,7 @@ def main():
             diff = (~empty) & (fill != "") & (df["DESCRIPTION"].astype(str).str.strip().str.lower() != fill.str.lower())
             SRC_INFO.setdefault(title, {}).update(master_desc=int(len(m)), master_filled=int(use.sum()), master_conflict=int(diff.sum()))
             print(f"  {title}: {int(use.sum())} Keterangan kosong diisi dari DESCRIPTION tab master ({int(diff.sum())} beda isi, dipakai versi file sumber)")
+        df = dedup_cols(df, title)
         for c in COLUMNS:
             if c not in df.columns:
                 df[c] = ""
