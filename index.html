@@ -92,6 +92,9 @@ tfoot td{font-weight:700;background:#f8fafc;position:sticky;bottom:0;border-top:
 .tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
 @media(max-width:900px){.tr-grid{grid-template-columns:1fr}}
 .tr-h{font-size:13px;font-weight:600;color:var(--ink)}
+#tBand tbody{counter-reset:bandno}
+#tBand tbody tr td:first-child::before{counter-increment:bandno;content:counter(bandno)}
+#tBand td{cursor:default}
 #tHub tbody{counter-reset:hubno}
 #tHub tbody tr td:first-child::before{counter-increment:hubno;content:counter(hubno)}
 #tHub td.l b{font-weight:600}
@@ -238,6 +241,11 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <h3>Rekap kehadiran per facility</h3>
       <div class="desc">Format laporan Hub · total hari kerja = hari wajib masuk (di luar OFF) · warna sel makin pekat = makin banyak hari · % hadir: hijau = memenuhi target ≥ 96%, merah = di bawah target · klik judul kolom untuk mengurutkan</div>
       <div class="tbl-wrap flat"><table id="tHub" class="hubtbl"></table></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Sebaran % kehadiran per orang</h3>
+      <div class="desc" id="bandDesc"></div>
+      <div class="tbl-wrap flat"><table id="tBand" class="hubtbl"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -688,6 +696,7 @@ function render(){
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
 
   renderHub(rows, P3[0]);
+  renderBand(rows);
   renderTrend();
   renderAttDow(rows);
   renderStatDow(rows);
@@ -696,6 +705,41 @@ function render(){
   renderDur(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
+}
+
+/* ---- SEBARAN % KEHADIRAN PER ORANG ---- */
+const ATT_BANDS = [
+  {k:'b100', l:'100%',      lo:100, hi:Infinity, c:'21,128,61'},
+  {k:'b96',  l:'96 – <100%', lo:96,  hi:100,      c:'34,160,90'},
+  {k:'b90',  l:'90 – <96%',  lo:90,  hi:96,       c:'237,161,0'},
+  {k:'b80',  l:'80 – <90%',  lo:80,  hi:90,       c:'234,110,40'},
+  {k:'b70',  l:'70 – <80%',  lo:70,  hi:80,       c:'208,59,59'},
+  {k:'b0',   l:'< 70%',      lo:-1,  hi:70,       c:'150,20,20'},
+];
+const attBandOf = att => ATT_BANDS.find(b=>att>=b.lo && att<b.hi) || ATT_BANDS[0];
+let BAND_SEL = null;   // {fac, band} -> filter Daftar Driver
+function renderBand(rows){
+  const P = people(rows).filter(p=>p.att!=null && (p.job==='DRIVER'||p.job==='ASST DRIVER'||$('fJob').value));
+  const facs = uniq(P.map(p=>p.fac)).filter(Boolean).sort();
+  const mk = (list, g) => { const o={g, site:uniq(list.map(p=>p.site)).join(', '), n:list.length};
+    ATT_BANDS.forEach(b=>o[b.k]=list.filter(p=>attBandOf(p.att)===b).length);
+    o.ok = o.b100+o.b96; o.okP = o.n? o.ok/o.n*100 : null; return o; };
+  const data = facs.map(f=>mk(P.filter(p=>p.fac===f), f));
+  const tot = mk(P, 'GRAND TOTAL'); tot.site=''; tot._st=false;
+  const mx = k => Math.max(1, ...data.map(d=>d[k]));
+  const heat = b => r => { if(r._st===false || !r[b.k]) return 'cursor:pointer'; const a=0.10+0.65*r[b.k]/mx(b.k); return `background:rgba(${b.c},${a.toFixed(2)});${a>0.5?'color:#fff;':''}cursor:pointer`; };
+  $('bandDesc').innerHTML = `Jumlah orang menurut % kehadiran masing-masing di periode terpilih (masuk ÷ hari wajib masuk) · Driver & Asst Driver · urut dari tertinggi · <b>hijau = memenuhi target ≥ ${CONFIG.ATT_TARGET}%</b> · klik angka untuk melihat nama orangnya di Daftar Driver`;
+  sortTable('tBand', [
+    {k:'_no', l:'No', f:()=>''},
+    {k:'g', l:'Facility', al:'l', f:r=>`<b>${r.g}</b>`},
+    {k:'site', l:'Site', al:'l'},
+    {k:'n', l:'Jumlah orang'},
+    ...ATT_BANDS.map(b=>({k:b.k, l:b.l, st:heat(b), f:r=>`<span class="bandc" data-f="${r._st===false?'':r.g}" data-b="${b.k}">${fmt(r[b.k])}</span>`})),
+    {k:'okP', l:`Memenuhi target ≥ ${CONFIG.ATT_TARGET}%`, f:r=>r.okP==null?'–':`<b style="color:${r._st===false?'inherit':r.okP>=90?'#15803d':r.okP>=75?'#b45309':'#c81e1e'}">${fmt(r.ok)} orang · ${fmt(r.okP,1)}%</b>`},
+  ], data, {key:'okP', asc:false, foot:tot});
+  $('tBand').querySelectorAll('td').forEach(td=>{ const c=td.querySelector('.bandc'); if(!c) return;
+    td.onclick=()=>{ BAND_SEL={fac:c.dataset.f, band:c.dataset.b}; TBL.chip='band'; SORT.tPerson={k:'att',asc:true}; renderChips(); renderPersonTable();
+      document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}); }; });
 }
 
 /* ---- TREN BULANAN / MINGGUAN ---- */
@@ -1134,6 +1178,7 @@ const CHIPS = [
   ['all','Semua', p=>true, 'nama', true],
   ['mangkir','Mangkir', p=>p.mangkir>0, 'mangkir', false],
   ['watch',`Sering tidak masuk (≥ ${CONFIG.WATCH_MIN} hari)`, p=>p.absent-p.cuti>=CONFIG.WATCH_MIN, 'absent', false],
+  ['band','Dari tabel sebaran', p=>BAND_SEL && p.att!=null && attBandOf(p.att).k===BAND_SEL.band && (!BAND_SEL.fac||p.fac===BAND_SEL.fac), 'att', true],
   ['att','Kehadiran < target 96%', p=>p.att!=null&&p.att<CONFIG.ATT_TARGET, 'att', true],
   ['long','Kerja > 12 jam ≥ 5x', p=>p.long12>=5, 'long12', false],
 ];
@@ -1152,7 +1197,7 @@ function people(rows){
   return Object.values(m).map(p=>({...p, att:p.sched?p.present/p.sched*100:null, absent:p.sched-p.present, dur:p.durN?p.durSum/p.durN:null, rcP:p.rcCmp?p.rcChg/p.rcCmp*100:null}));
 }
 function renderChips(){
-  $('chips').innerHTML = CHIPS.map(([k,l,f])=>`<button class="chip ${TBL.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(PERSON.filter(f).length)}</span></button>`).join('');
+  $('chips').innerHTML = CHIPS.filter(c=>c[0]!=='band'||BAND_SEL).map(([k,l,f])=>`<button class="chip ${TBL.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(PERSON.filter(f).length)}</span></button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ TBL.chip=b.dataset.k; const c=CHIPS.find(c=>c[0]===TBL.chip); SORT.tPerson={k:c[3],asc:c[4]}; renderChips(); renderPersonTable(); });
 }
 const PCOLS = [
@@ -1172,7 +1217,7 @@ function renderPersonTable(){
   const chip = CHIPS.find(c=>c[0]===TBL.chip)||CHIPS[0];
   if(!SORT.tPerson) SORT.tPerson = {k:chip[3], asc:chip[4]};
   const list = PERSON.filter(p=>chip[2](p) && (!q||p.nama.toLowerCase().includes(q)||p.nik.toLowerCase().includes(q)));
-  $('pCount').textContent = `${fmt(list.length)} orang`;
+  $('pCount').textContent = `${fmt(list.length)} orang` + (TBL.chip==='band'&&BAND_SEL ? ` · ${BAND_SEL.fac||'semua facility'} · kehadiran ${ATT_BANDS.find(b=>b.k===BAND_SEL.band).l}` : '');
   PERSON._shown = sortTable('tPerson', PCOLS, list, {empty:'Tidak ada driver di kategori ini'});
 }
 function downloadCsv(){
