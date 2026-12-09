@@ -89,6 +89,9 @@ tfoot td{font-weight:700;background:#f8fafc;position:sticky;bottom:0;border-top:
 .sd-tip .r{display:flex;justify-content:space-between;gap:12px}
 .sd-tip .r span:first-child{color:var(--ink-2)}
 .sd-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+@media(max-width:900px){.tr-grid{grid-template-columns:1fr}}
+.tr-h{font-size:13px;font-weight:600;color:var(--ink)}
 #tHub tbody{counter-reset:hubno}
 #tHub tbody tr td:first-child::before{counter-increment:hubno;content:counter(hubno)}
 #tHub td.l b{font-weight:600}
@@ -233,6 +236,18 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <h3>Rekap kehadiran per facility</h3>
       <div class="desc">Format laporan Hub · total hari kerja = hari wajib masuk (di luar OFF) · warna sel makin pekat = makin banyak hari · % hadir: hijau ≥ 97%, kuning 95–97%, merah &lt; 95% · klik judul kolom untuk mengurutkan</div>
       <div class="tbl-wrap flat"><table id="tHub" class="hubtbl"></table></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div><h3>Tren kehadiran</h3>
+        <div class="desc" id="trDesc">Seluruh data yang tersedia (tidak ikut filter tanggal, ikut filter site / facility / jabatan) · % dari hari wajib masuk · arahkan kursor ke grafik untuk angka detail</div></div>
+        <div class="chips" id="trMode"><button class="chip on" data-k="M">Per bulan</button><button class="chip" data-k="W">Per minggu</button></div>
+      </div>
+      <div class="tr-grid">
+        <div><div class="tr-h">% Kehadiran per site</div><div class="sd-legend" id="trLg1"></div><div class="sd-chart" id="cTr1"></div></div>
+        <div><div class="tr-h">% Tidak masuk menurut alasan</div><div class="sd-legend" id="trLg2"></div><div class="sd-chart" id="cTr2"></div></div>
+      </div>
+      <div class="tbl-wrap flat"><table id="tTr"></table></div>
     </div>
 
     <!-- 1 -->
@@ -567,6 +582,7 @@ function setupFilters(){
   $('btnCsv').onclick = downloadCsv;
   $('lkQ').addEventListener('input',()=>{ LK.q=$('lkQ').value; renderLkTable(); });
   $('rsQ').addEventListener('input',()=>{ RS.q=$('rsQ').value; renderRsTable(); });
+  $('trMode').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ TR.mode=b.dataset.k; $('trMode').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b)); SORT.tTr=null; renderTrend(); });
   $('abQ').addEventListener('input',()=>{ AB.q=$('abQ').value; renderAbTable(); });
   $('btnAbCsv').onclick = downloadAbCsv;
   $('btnLkCsv').onclick = downloadLkCsv;
@@ -659,6 +675,7 @@ function render(){
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
 
   renderHub(rows, P3[0]);
+  renderTrend();
   renderAttDow(rows);
   renderStatDow(rows);
   renderRoster2(rows);
@@ -666,6 +683,82 @@ function render(){
   renderDur(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
+}
+
+/* ---- TREN BULANAN / MINGGUAN ---- */
+let TR = {mode:'M'};
+const SITE_CLR = {'Jababeka':'#257de0','Cikupa':'#f47230','Sidoarjo':'#00b894','Tallo':'#6a4ce2','Jakarta (KLS)':'#ee7fac'};
+const ABS_CLR = {CUTI:'#257de0',SAKIT:'#f47230',IZIN:'#f2a600',ALPA:'#c81e1e',LAINNYA:'#8b96a8'};
+function weekStart(d){ const w=dowOf(d); return addDays(d,-w); }   // Senin
+function renderTrend(){
+  const s=$('fSite').value, fa=$('fFac').value, j=$('fJob').value;
+  const rows = ROWS.filter(r=>(!s||r.site===s)&&(!fa||r.fac===fa)&&(!j||r.job===j));
+  const key = TR.mode==='M' ? (r=>r.date.slice(0,7)) : (r=>weekStart(r.date));
+  let keys = uniq(rows.map(key)).sort();
+  if(TR.mode==='W') keys = keys.slice(-16);
+  const lbl = k => TR.mode==='M' ? `${MON[+k.slice(5,7)-1]} ${k.slice(2,4)}` : dLbl(k);
+  // hari terakhir per periode → tandai periode yang belum penuh
+  const lastD = maxD, partial = k => TR.mode==='M' ? (k===lastD.slice(0,7) && addDays(lastD,1).slice(0,7)===k) : addDays(k,6)>lastD;
+  const by = {}; rows.forEach(r=>{ const k=key(r); if(!keys.includes(k)) return; (by[k]||(by[k]=[])).push(r); });
+  const A = keys.map(k=>agg(by[k]||[]));
+  const sites = Object.keys(SITE_CLR).filter(x=>rows.some(r=>r.site===x));
+  const siteA = {}; sites.forEach(x=>siteA[x]=keys.map(k=>agg((by[k]||[]).filter(r=>r.site===x))));
+  const S1 = sites.map(x=>({l:x, c:SITE_CLR[x], v:siteA[x].map(a=>a.sched?a.present/a.sched*100:null)}));
+  if(sites.length>1) S1.unshift({l:'Total', c:'#0f172a', w:3, v:A.map(a=>a.sched?a.present/a.sched*100:null)});
+  const S2 = ['CUTI','SAKIT','IZIN','ALPA','LAINNYA'].map(k=>({l:k==='IZIN'?'Izin':ABS_LBL[k]==='Tidak ada keterangan'?'Tanpa ket.':ABS_LBL[k], c:ABS_CLR[k], v:A.map(a=>a.sched?a.abs[k]/a.sched*100:null)}));
+  const L = keys.map(k=>lbl(k)+(partial(k)?'*':''));
+  const legend = S => S.map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('');
+  $('trLg1').innerHTML = legend(S1); $('trLg2').innerHTML = legend(S2);
+  lineChart($('cTr1'), L, S1, {dec:1, pad:0.5, max:100});
+  lineChart($('cTr2'), L, S2, {dec:2, zero:true});
+  $('trDesc').innerHTML = `Seluruh data yang tersedia (tidak ikut filter tanggal, ikut filter site / facility / jabatan) · % dari hari wajib masuk · ${TR.mode==='W'?'minggu dimulai Senin, 16 minggu terakhir · ':''}* = periode belum penuh (data sampai ${dLbl(lastD)})`;
+  const T = keys.map((k,i)=>({k, l:L[i], sched:A[i].sched, present:A[i].present, att:A[i].sched?A[i].present/A[i].sched*100:null,
+    CUTI:A[i].abs.CUTI, SAKIT:A[i].abs.SAKIT, IZIN:A[i].abs.IZIN, ALPA:A[i].abs.ALPA, LAINNYA:A[i].abs.LAINNYA, ppl:A[i].people.size,
+    ...Object.fromEntries(sites.map(x=>['s_'+x, siteA[x][i].sched?siteA[x][i].present/siteA[x][i].sched*100:null]))}));
+  const pc = k => ({k, l:k.startsWith('s_')?'% '+k.slice(2):k, f:r=>r[k]==null?'–':fmt(r[k],2)+'%'});
+  SORT.tTr = SORT.tTr || {k:'k', asc:true};
+  sortTable('tTr', [
+    {k:'k', l:TR.mode==='M'?'Bulan':'Minggu mulai', al:'l', f:r=>`<b>${r.l}</b>`},
+    {k:'ppl', l:'Orang'}, {k:'sched', l:'Hari wajib masuk'}, {k:'present', l:'Masuk'},
+    {k:'att', l:'% Kehadiran', f:r=>r.att==null?'–':`<b>${fmt(r.att,2)}%</b>`},
+    ...sites.map(x=>({...pc('s_'+x), l:x})),
+    {k:'CUTI', l:'Cuti'}, {k:'SAKIT', l:'Sakit'}, {k:'IZIN', l:'Izin'}, {k:'ALPA', l:'Mangkir'}, {k:'LAINNYA', l:'Tanpa ket.'},
+  ], T, {});
+}
+// grafik garis generik (satu sumbu y), titik + crosshair + tooltip
+function lineChart(el, labels, series, o={}){
+  const W = Math.max(el.clientWidth||520, 320), H = 230, n = labels.length;
+  const m = {t:16, r:14, b:26, l:46}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const vals = series.flatMap(x=>x.v).filter(v=>v!=null);
+  if(!vals.length){ el.innerHTML='<div class="desc">Tidak ada data</div>'; return; }
+  let lo = o.zero ? 0 : Math.min(...vals), hi = Math.max(...vals);
+  if(!o.zero){ lo -= (o.pad||0); hi += (o.pad||0)*0.4; } else hi *= 1.12;
+  const span = hi-lo || 1, raw = span/4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);
+  lo = Math.floor(lo/step)*step; hi = Math.ceil(hi/step)*step; if(o.max!=null && hi>o.max) hi=o.max;
+  const x = i => m.l + (n===1 ? pw/2 : pw*i/(n-1)), y = v => m.t + ph - (v-lo)/(hi-lo)*ph;
+  const dec = step<0.1?2:step<1?1:0;
+  let g='';
+  for(let v=lo; v<=hi+1e-9; v+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v-lo)<1e-9?'#cbd5e1':'var(--grid)'}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v,dec)}%</text>`;
+  const every = Math.ceil(n/ (W<500?6:10));
+  labels.forEach((l,i)=>{ if((i%every===0 && (n-1-i>=every||i===n-1)) || i===n-1) g += `<text x="${x(i)}" y="${H-8}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}" font-size="11" fill="var(--ink-2)">${l}</text>`; });
+  let ls='';
+  series.slice().reverse().forEach(sr=>{   // seri pertama (Total) digambar paling atas
+    let d='', pen=false; sr.v.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i)+','+y(v)+' '; pen=true; });
+    ls += `<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    sr.v.forEach((v,i)=>{ if(v!=null) ls += `<circle cx="${x(i)}" cy="${y(v)}" r="${n>12?3:4}" fill="${sr.c}" stroke="#fff" stroke-width="2"/>`; });
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${g}${ls}<line class="xh" y1="${m.t}" y2="${m.t+ph}" stroke="#94a3b8" stroke-dasharray="3 3" style="display:none"/><rect class="hitall" x="${m.l-10}" y="${m.t}" width="${pw+20}" height="${ph}" fill="transparent"/></svg><div class="sd-tip"></div>`;
+  const svg=el.querySelector('svg'), tip=el.querySelector('.sd-tip'), xh=el.querySelector('.xh'), hit=el.querySelector('.hitall');
+  hit.onmousemove = ev => {
+    const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
+    const i = n===1?0:Math.max(0,Math.min(n-1,Math.round((sx-m.l)/pw*(n-1))));
+    xh.setAttribute('x1',x(i)); xh.setAttribute('x2',x(i)); xh.style.display='';
+    tip.innerHTML = `<b>${labels[i]}</b>` + series.slice().sort((a,b)=>(b.v[i]??-1)-(a.v[i]??-1)).map(sr=>`<div class="r"><span><i style="background:${sr.c}"></i>${sr.l}</span><span>${sr.v[i]==null?'–':fmt(sr.v[i],o.dec??1)+'%'}</span></div>`).join('');
+    tip.style.display='block'; const er=el.getBoundingClientRect(), px=x(i)*r.width/W;
+    let lx=px+14; if(lx+200>er.width) lx=px-214; tip.style.left=Math.max(0,lx)+'px'; tip.style.top=Math.max(0,ev.clientY-er.top-30)+'px';
+  };
+  hit.onmouseleave = () => { tip.style.display='none'; xh.style.display='none'; };
 }
 
 /* ---- REKAP PER FACILITY (format laporan Hub) ---- */
@@ -731,7 +824,7 @@ function renderStatDow(rows){
   ], data, {foot:[notIn, tot]});
   renderStatChart(data, notIn, tot);
 }
-let _sdT; window.addEventListener('resize',()=>{ clearTimeout(_sdT); _sdT=setTimeout(()=>{ if(CUR) renderStatDow(CUR.rows); },200); });
+let _sdT; window.addEventListener('resize',()=>{ clearTimeout(_sdT); _sdT=setTimeout(()=>{ if(CUR){ renderStatDow(CUR.rows); renderTrend(); } },200); });
 function renderStatChart(data, notIn, tot){
   const el = $('cStatDow'); const get = k => data.find(o=>o.k===k);
   const IN = get('MASUK'), OFF = get('OFF');
