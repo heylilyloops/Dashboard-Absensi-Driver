@@ -106,23 +106,37 @@ def norm_time(v):
 
 
 def dedup_cols(df, title):
-    """Kolom dengan nama sama (mis. admin menambah kolom DESCRIPTION kedua) digabung:
-    pakai kolom pertama, sel yang kosong diisi dari kolom berikutnya. Kolom tanpa judul dibuang."""
+    """Kolom dengan nama sama (mis. admin menambah kolom ABSEN IN kedua) digabung:
+    pakai kolom pertama, sel yang kosong diisi dari kolom berikutnya. Kolom tanpa judul dibuang.
+    Kolom lain TIDAK disentuh (tipe aslinya dipertahankan supaya tanggal/jam serial tetap ternormalisasi)."""
     df = df.loc[:, [str(c).strip() != "" for c in df.columns]]
-    dup = sorted({c for c in df.columns if list(df.columns).count(c) > 1})
+    cols = list(df.columns)
+    dup = sorted({c for c in cols if cols.count(c) > 1})
     if not dup:
         return df
     print(f"  {title}: kolom dobel digabung -> {dup}")
     SRC_INFO.setdefault(title, {})["duplicate_columns"] = dup
-    out = {}
-    for c in dict.fromkeys(df.columns):
-        block = df.loc[:, df.columns == c]
-        col = block.iloc[:, 0].astype(str).replace({"nan": "", "None": ""})
-        for i in range(1, block.shape[1]):
-            nxt = block.iloc[:, i].astype(str).replace({"nan": "", "None": ""})
-            col = col.where(col.str.strip() != "", nxt)
-        out[c] = col
-    return pd.DataFrame(out, index=df.index)
+    keep = []
+    seen = set()
+    merged = {}
+    for k, c in enumerate(cols):
+        if c in dup:
+            if c in seen:
+                continue
+            seen.add(c)
+            block = df.iloc[:, [i for i, x in enumerate(cols) if x == c]]
+            col = block.iloc[:, 0]
+            for t in range(1, block.shape[1]):
+                nxt = block.iloc[:, t]
+                empty = col.isna() | (col.astype(str).str.strip().isin(["", "nan", "None"]))
+                col = col.where(~empty, nxt)
+            merged[c] = col
+        keep.append(k)
+    out = df.iloc[:, keep].copy()
+    out.columns = [cols[k] for k in keep]
+    for c, v in merged.items():
+        out[c] = v.values
+    return out
 
 
 def fix_layout(df, title):
