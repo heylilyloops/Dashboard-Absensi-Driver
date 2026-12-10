@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T16:04+07:00",
+  "updated_at": "2026-12-10T16:14+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
@@ -213,7 +213,7 @@
     "update_label": "20 Nov 2026",
     "ot_until": "2026-11-15",
     "insentif_until": "2026-11-18",
-    "rows": 15045
+    "rows": 15042
   },
   "lc": {
     "status": "ok",
@@ -606,6 +606,17 @@
       "master_desc": 168,
       "master_filled": 0,
       "master_conflict": 0
+    },
+    "RDC Tamora": {
+      "nik_dragfill": {
+        "fixed_nik": 32,
+        "people": [
+          "E01080",
+          "E01743",
+          "E02089",
+          "E06644"
+        ]
+      }
     }
   }
 }
