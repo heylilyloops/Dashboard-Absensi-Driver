@@ -128,9 +128,10 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tile.hub{text-align:center;border:2px solid var(--navy);border-radius:18px}
 .tile.hub .v{font-size:38px}
-.tile .tgt{display:inline-block;margin-top:10px;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;line-height:1.25}
+.tile .tgt{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;padding:5px 11px;white-space:nowrap;border-radius:999px;line-height:1.25}
 .tile .tgt.ok{color:#fff;background:#15803d}.tile .tgt.no{color:#fff;background:#c81e1e}
 .tile .tgt-n{display:block;font-size:12px;color:var(--ink-2);margin-top:6px}
+.sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
 .tile.hub.good .v{color:#15803d}.tile.hub.bad .v{color:#c81e1e}.tile.hub.neutral .v{color:#475569}
 .hubtbl td,.hubtbl th{text-align:center}
@@ -243,6 +244,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     <!-- RINGKASAN -->
     <div class="sec-title"><h2>Ringkasan</h2><span id="periodLbl"></span></div>
     <div class="sum3" id="sum"></div>
+    <div class="sum-note" id="sumNote"></div>
     <div class="card" style="margin-top:14px">
       <h3>Rekap kehadiran per facility</h3>
       <div class="desc">Format laporan Hub · total hari kerja = hari wajib masuk (di luar OFF) · warna sel makin pekat = makin banyak hari · % hadir: hijau = memenuhi target kehadiran (ikut hari kerja &amp; tanggal merah tiap bulan), merah = di bawah target · klik judul kolom untuk mengurutkan</div>
@@ -705,12 +707,14 @@ function render(){
   const TG = targetFor(rows); CUR.tgt = TG; const okT = att!=null && P3[0] >= TG - 1e-9;
   $('sum').innerHTML =
     tile('Jumlah orang (MPP)', fmt(A.people.size), jobs, null,null,null) +
-    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${okT?'ok':'no'}">${att==null?'–':okT?`✓ Target ${fT(TG)}% tercapai`:`✗ Di bawah target ${fT(TG)}% (−${fmt(TG-P3[0],2)})`}</span><span class="tgt-n">Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja<br>${targetNote(rows)}</span>`, att, B&&rate(B.present,B.sched), false, okT?'hub good':'hub bad') +
-    tile('% Mangkir', A.sched?fmt(P3[1],2)+'%':'–', `${fmt(mkOrg)} orang · total ${fmt(A.abs.ALPA)} hari tidak masuk tanpa izin${mkFix?` · ${fmt(mkFix)} hari "Mangkir" PeoplePro dikoreksi ikut roster (cuti/sakit/izin/OFF/dinas)`:''}`, rate(A.abs.ALPA,A.sched), B&&rate(B.abs.ALPA,B.sched), true, A.abs.ALPA?'hub bad':'hub good') +
+    tile('% Kehadiran', att==null?'–':fmt(P3[0],2)+'%', `${fmt(A.present)} hari masuk dari ${fmt(A.sched)} hari wajib masuk<span class="tgt ${okT?'ok':'no'}">${att==null?'–':okT?`✓ Capai target ${fT(TG)}%*`:`✗ Target ${fT(TG)}%* (−${fmt(TG-P3[0],2)})`}</span>`, att, B&&rate(B.present,B.sched), false, okT?'hub good':'hub bad') +
+    tile('% Mangkir', A.sched?fmt(P3[1],2)+'%':'–', `${fmt(mkOrg)} orang · total ${fmt(A.abs.ALPA)} hari tidak masuk tanpa izin${mkFix?'**':''}`, rate(A.abs.ALPA,A.sched), B&&rate(B.abs.ALPA,B.sched), true, A.abs.ALPA?'hub bad':'hub good') +
     tile('% Cuti', A.sched?fmt(P3[2],2)+'%':'–', `${fmt(A.abs.CUTI)} hari cuti · ${fmt(new Set(rows.filter(r=>r.status==='CUTI').map(r=>r.nik)).size)} orang`, rate(A.abs.CUTI,A.sched), B&&rate(B.abs.CUTI,B.sched), true) +
     tile('% Sakit, izin & tanpa ket.', A.sched?fmt(P3[3],2)+'%':'–', `Sakit ${fmt(A.abs.SAKIT)} · Izin ${fmt(A.abs.IZIN)} · Tanpa keterangan ${fmt(A.abs.LAINNYA)} hari`, rate(sil(A),A.sched), B&&rate(sil(B),B.sched), true) +
     tile('Kerja lebih dari 12 jam sehari ⚠', l12==null?'–':fmt(l12,1)+'%', `${fmt(A.long12)} dari ${fmt(A.durN)} hari kerja · rata-rata kerja ${hhmm(A.durN?A.durSum/A.durN:null)} sehari`, l12, B&&rate(B.long12,B.durN), true, A.long12?'hub bad':'hub good');
 
+  $('sumNote').innerHTML = `<span>* Target kehadiran = (hari kerja − ${CONFIG.CUTI_TOL} hari toleransi cuti) ÷ hari kerja; hari kerja = hari dalam bulan − Minggu − tanggal merah · ${targetNote(rows)}</span>`
+    + (mkFix ? `<span>** ${fmt(mkFix)} hari berstatus "Mangkir" / tanpa keterangan di PeoplePro sudah dikoreksi mengikuti roster admin (cuti, sakit, izin, OFF, dinas)</span>` : '');
   renderHub(rows, P3[0]);
   renderBand(rows);
   renderTrend();
