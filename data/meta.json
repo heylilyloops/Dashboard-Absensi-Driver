@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T16:14+07:00",
+  "updated_at": "2026-12-10T19:11+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
@@ -98,36 +98,35 @@
   "roster_actual": {
     "RDC Tamora": {
       "actual_values": {
-        "M0018": 860,
-        "O": 203,
-        "A0014": 87,
-        "": 74,
+        "M0018": 898,
+        "O": 201,
+        "A0014": 88,
         "M0061": 51,
         "M0069": 46,
         "PERDIN": 44,
-        "A0006": 27,
+        "A0006": 28,
+        "": 27,
         "M0047": 23,
+        "SAKIT": 19,
         "CUTI": 14,
-        "SAKIT": 12,
+        "M0053": 2,
         "M0018 07:50 - 15:30": 1
       },
       "actual_empty_plan_values": {
-        "M0018": 68,
-        "M0053": 2,
+        "M0018": 24,
         "O": 2,
-        "PERDIN": 1,
-        "A0014": 1
+        "PERDIN": 1
       },
       "n_rows": 1442,
-      "n_actual_filled": 1368,
+      "n_actual_filled": 1415,
       "no_desc_no_time": {
         "actual": {
-          "O": 138,
-          "(kosong)": 52,
+          "O": 139,
           "PERDIN": 42,
+          "SAKIT": 17,
           "CUTI": 14,
-          "SAKIT": 10,
-          "A0014": 4,
+          "(kosong)": 12,
+          "A0014": 3,
           "M0018 07:50 - 15:30": 1,
           "M0018": 1
         },
@@ -213,14 +212,14 @@
     "update_label": "20 Nov 2026",
     "ot_until": "2026-11-15",
     "insentif_until": "2026-11-18",
-    "rows": 15042
+    "rows": 15041
   },
   "lc": {
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32147,
-        "kept": 9388,
+        "rows": 32241,
+        "kept": 9481,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -270,11 +269,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "AHI JABABEKA": {
-        "rows": 33832,
-        "kept": 10386,
+        "rows": 33949,
+        "kept": 10495,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -326,11 +325,11 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "KLS JABABEKA": {
-        "rows": 10058,
-        "kept": 3204,
+        "rows": 10102,
+        "kept": 3248,
         "missing_cols": [
           "OLF"
         ],
@@ -375,7 +374,7 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "HCI CIKUPA": {
         "rows": 24318,
@@ -592,8 +591,8 @@
       }
     },
     "errors": [],
-    "rows_all": 40488,
-    "rows": 3396
+    "rows_all": 40734,
+    "rows": 3418
   },
   "sources": {
     "RDC Tallo": {
@@ -606,17 +605,6 @@
       "master_desc": 168,
       "master_filled": 0,
       "master_conflict": 0
-    },
-    "RDC Tamora": {
-      "nik_dragfill": {
-        "fixed_nik": 32,
-        "people": [
-          "E01080",
-          "E01743",
-          "E02089",
-          "E06644"
-        ]
-      }
     }
   }
 }
