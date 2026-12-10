@@ -211,7 +211,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
 <header>
   <div>
     <h1>Monitoring Absensi &amp; Kehadiran Driver</h1>
-    <div class="sub">Driver &amp; Asst Driver · NDC Jababeka · Cikupa · Sidoarjo · Jakarta (KLS) · RDC Tallo</div>
+    <div class="sub">Driver &amp; Asst Driver · NDC Jababeka · Cikupa · Sidoarjo · Jakarta (KLS) · RDC Tallo · RDC Tamora</div>
   </div>
   <div class="hdr-r">
     <a class="vi-link" href="https://rahmatpambudi-dot.github.io/variable-income/dashboard_variable_income.html" target="_blank" rel="noopener">Biaya OT &amp; insentif → Variable Income</a>
@@ -408,7 +408,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
 const CONFIG = {
   BASE_URL: 'data/',         // dari server GitHub Pages yang sama (terkompres & bisa di-cache)
   FALLBACK_URL: 'https://raw.githubusercontent.com/heylilyloops/Dashboard-Absensi-Driver/main/data/',
-  FILES: ['NDC_JABABEKA.csv','NDC_CIKUPA.csv','NDC_SIDOARJO.csv','RDC_TALLO.csv'],
+  FILES: ['NDC_JABABEKA.csv','NDC_CIKUPA.csv','NDC_SIDOARJO.csv','RDC_TALLO.csv','RDC_TAMORA.csv'],
   WATCH_MIN: 4,             // sering tidak masuk: sakit + izin + tanpa ket + mangkir ≥ 4 hari
   NORMAL_H: 8,              // jam kerja normal per hari
   LONG_H: 12,               // 8 jam + lembur 4 jam (PP 35/2021) → di atas ini lewat batas
@@ -498,7 +498,7 @@ const RC_CHG = ['PINDAH','JADIOFF','JADIMASUK','LAIN'];
 
 /* ================= DATA PREP ================= */
 let ROWS = [], VI = null, LCR = [], LCMAP = null;   // LCMAP: nik|tgl -> {d: jumlah LC sbg driver, c: sbg crew}
-const SITE_LABEL = {'NDC Jababeka':'Jababeka','NDC Cikupa':'Cikupa','NDC Sidoarjo':'Sidoarjo','RDC Tallo':'Tallo'};
+const SITE_LABEL = {'NDC Jababeka':'Jababeka','NDC Cikupa':'Cikupa','NDC Sidoarjo':'Sidoarjo','RDC Tallo':'Tallo','RDC Tamora':'Tamora'};
 const nikN = n => { n=String(n||'').trim(); return /^\d+$/.test(n) ? String(parseInt(n,10)) : n.toUpperCase(); };
 function prepareVI(pers){
   if(!pers || !pers.length){ VI=null; return; }
@@ -782,7 +782,7 @@ function renderBand(rows){
 
 /* ---- TREN BULANAN / MINGGUAN ---- */
 let TR = {mode:'M'};
-const SITE_CLR = {'Jababeka':'#257de0','Cikupa':'#f47230','Sidoarjo':'#00b894','Tallo':'#6a4ce2','Jakarta (KLS)':'#ee7fac'};
+const SITE_CLR = {'Jababeka':'#257de0','Cikupa':'#f47230','Sidoarjo':'#00b894','Tallo':'#6a4ce2','Tamora':'#f2a600','Jakarta (KLS)':'#ee7fac'};
 const ABS_CLR = {CUTI:'#257de0',SAKIT:'#f47230',IZIN:'#f2a600',ALPA:'#c81e1e',LAINNYA:'#8b96a8'};
 function weekStart(d){ const w=dowOf(d); return addDays(d,-w); }   // Senin
 function renderTrend(){
