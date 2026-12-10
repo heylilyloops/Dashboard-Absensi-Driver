@@ -184,7 +184,9 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide .s-hub table tbody{counter-reset:sno}
 .sv-slide .s-dur td br{display:none}
 .sv-slide .s-dur td .sub,.sv-slide .s-dur td small{display:inline;margin-left:4px}
-.sv-slide .s-dur table{font-size:12px}.sv-slide .s-dur td,.sv-slide .s-dur th{padding:3px 6px!important}
+.sv-slide .s-dur table{font-size:12px;table-layout:auto;width:100%}
+.sv-slide .s-dur td:first-child,.sv-slide .s-dur th:first-child{white-space:normal;min-width:0;max-width:170px}
+.sv-slide .s-dur td .sub{font-size:10px}.sv-slide .s-dur td,.sv-slide .s-dur th{padding:3px 6px!important}
 .sv-slide .s-foot{display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:10px}
 .sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
@@ -586,7 +588,7 @@ function prepareLC(raw){
 }
 function prepare(raw){
   const seen = new Set();
-  ROWS = raw.filter(r=>r['NIK']).map(r=>{
+  ROWS = raw.filter(r=>r['NIK'] && /DRIVER|ASS|KERNET/i.test(String(r['JOBDESK']||''))).map(r=>{
     const o = {
       site: SITE_LABEL[r['SITE']] || r['SITE'] || '', nik: String(r['NIK']).trim(), nama: String(r['NAMA']||'').trim(),
       job: normJob(r['JOBDESK']), fac: String(r['FACILITY']||'').trim().replace(/^KLO\b/i,'KLS'), date: normDate(r['ABSEN_DATE']),
@@ -846,7 +848,7 @@ function showSlide(){
       <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
         <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div></div>
       <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-tb s-stat"></div>
-        <div class="s-h">Lama kerja per hari (rata-rata driver per hari · % dari yang kerja)</div><div class="s-tb s-dur"></div></div>
+        <div class="s-h">Lama kerja per hari (rata-rata orang per hari · % dari hari yang terukur)</div><div class="s-tb s-dur"></div></div>
     </div>
     <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
   el.querySelector('.s-kpi').appendChild(cSum);
@@ -1369,11 +1371,15 @@ function downloadAbCsv(){
 /* ---- 4 · LAMA KERJA PER HARI ---- */
 function renderDur(rows){
   const dr = rows.filter(r=>r.dur!=null);
-  const D = dowAvg(dr, r=>bandOf(r.dur));
+  // basis sama dengan tabel Status MPP: semua hari masuk; yang jamnya tidak bisa diukur masuk baris tersendiri
+  const D = dowAvg(rows, r=>r.present ? (r.dur!=null ? bandOf(r.dur) : 'NODUR') : null);
   const zero = DAYS.map(()=>0);
   const mk = (k,l,arr) => { const o={k,l,avg:arr.reduce((s,v)=>s+v,0)/7}; DAYS.forEach((d,i)=>o['d'+i]=arr[i]); return o; };
   const data = BANDS.map(b=>mk(b.k,b.l,D[b.k]||zero));
-  const tot = mk('TOT','Total driver kerja', DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0)));
+  const meas = DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0));
+  const noDur = mk('NODUR','Masuk, jam tidak terukur (perdin, absen tidak lengkap)', D.NODUR||zero); noDur._muted=true;
+  const tot = mk('TOT','Total masuk kerja', DAYS.map((d,i)=>meas[i]+noDur['d'+i]));
+  const totM = mk('MEAS','Terukur', meas);
   // rata-rata lama kerja per hari (menit)
   const sum = DAYS.map(()=>0), cnt = DAYS.map(()=>0);
   dr.forEach(r=>{ const w=dowOf(r.date); sum[w]+=r.dur; cnt[w]++; });
@@ -1381,12 +1387,13 @@ function renderDur(rows){
   DAYS.forEach((d,i)=>avgDur['d'+i]=cnt[i]?sum[i]/cnt[i]:null);
   const b3 = data.find(o=>o.k==='B3'), mx = Math.max(...DAYS.map((d,i)=>b3['d'+i]), 0.0001);
   const st = (r,i) => r.k==='B3' && r['d'+i]>0 ? `background:rgba(184,64,26,${(0.10+0.55*(r['d'+i]/mx)).toFixed(2)});font-weight:700;${r['d'+i]/mx>0.6?'color:#fff':''}` : '';
-  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i],0)}</b>` : `${fmt(r['d'+i],0)}${sub(pct(r['d'+i],tot['d'+i],0))}`;
+  // % rentang jam dihitung dari hari yang terukur
+  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i],1)}</b>` : r.k==='NODUR' ? `<span style="color:var(--muted)">${fmt(r['d'+i],1)}</span>` : `${fmt(r['d'+i],1)}${sub(pct(r['d'+i],totM['d'+i],0))}`;
   sortTable('tDur', [
     {k:'l', l:'Lama kerja sehari', al:'l', f:r=>r.k==='TOT'||r._dur?`<b>${r.l}</b>`:r.l},
     ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>cellv(r,i), st:r=>st(r,i)})),
-    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg,0)}</b>`:`${fmt(r.avg,0)}${sub(pct(r.avg,tot.avg,0))}`},
-  ], data, {foot:[tot, avgDur]});
+    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg,1)}</b>`:r.k==='NODUR'?`<span style="color:var(--muted)">${fmt(r.avg,1)}</span>`:`${fmt(r.avg,1)}${sub(pct(r.avg,totM.avg,0))}`},
+  ], data.concat([noDur]), {foot:[tot, avgDur]});
 }
 
 /* ---- 5 · DAFTAR DRIVER ---- */
