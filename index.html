@@ -844,14 +844,13 @@ function showSlide(){
     <div class="s-kpi"></div>
     <div class="s-grid">
       <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
-        <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div>
+        <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div></div>
+      <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-tb s-stat"></div>
         <div class="s-h">Lama kerja per hari (rata-rata driver per hari · % dari yang kerja)</div><div class="s-tb s-dur"></div></div>
-      <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-ch"></div><div class="s-tb s-stat"></div></div>
     </div>
     <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
   el.querySelector('.s-kpi').appendChild(cSum);
   el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand); el.querySelector('.s-dur').appendChild(cDur);
-  el.querySelector('.s-ch').append(cLg, cChart);
   el.querySelector('.s-stat').appendChild(cStat);
   // kolom yang tidak perlu di slide: No & Site
   el.querySelectorAll('.s-hub table, .s-band table').forEach(t=>t.querySelectorAll('tr').forEach(tr=>{ [...tr.children].slice(0,3).forEach((c,ix)=>{ if(ix===0||ix===2) c.style.display='none'; }); }));
