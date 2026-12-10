@@ -305,6 +305,14 @@ def main():
         hi = next((i for i, r in enumerate(rows[:10]) if any(str(x).strip().upper() in ("NIK", "EMP ID") for x in r)), 0)
         header = [str(h).strip() for h in rows[hi]]
         meta.setdefault("headers", {})[title] = header
+        if "ROSTER ACTUAL" in [h.upper() for h in header]:   # cek isi kolom realisasi roster
+            raw = pd.DataFrame(rows[hi + 1:], columns=header)
+            ra = raw.loc[:, [h.upper() == "ROSTER ACTUAL" for h in header]].iloc[:, 0].astype(str).str.strip()
+            rp = raw.loc[:, [h.upper() == "ROSTER" for h in header]].iloc[:, 0].astype(str).str.strip()
+            meta.setdefault("roster_actual", {})[title] = {
+                "actual_values": ra.value_counts().head(25).to_dict(),
+                "actual_empty_plan_values": rp[ra.isin(["", "nan"])].value_counts().head(10).to_dict(),
+                "n_rows": int(len(raw)), "n_actual_filled": int((~ra.isin(["", "nan"])).sum())}
         master = dedup_cols(alias_cols(pd.DataFrame(rows[hi + 1:], columns=header)), title)
         if df is None:
             df = master
