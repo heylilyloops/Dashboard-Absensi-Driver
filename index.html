@@ -171,8 +171,8 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide .s-tb th{font-size:11px}
 .sv-slide .s-ch .sd-legend{font-size:13px;margin:0}
 .sv-slide .s-ch .sd-legend span[style*='margin-left']{display:none}
-.sv-slide .s-ch svg{height:260px}
-.sv-slide .s-stat table{font-size:12.5px}.sv-slide .s-stat td,.sv-slide .s-stat th{padding:5px 6px!important}
+.sv-slide .s-ch svg{height:210px}
+.sv-slide .s-stat table{font-size:12.5px}.sv-slide .s-stat td,.sv-slide .s-stat th{padding:3px 6px!important}
 .sv-slide .s-stat td.num{font-size:12.5px}.sv-slide .s-stat td.l{white-space:normal;min-width:120px}
 .sv-slide .s-hub table tbody{counter-reset:sno}
 .sv-slide .s-foot{display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:10px}
@@ -839,8 +839,6 @@ function showSlide(){
     <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
   el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand);
   el.querySelector('.s-ch').append(cLg, cChart);
-  // tabel status di slide cukup baris utama: masuk, OFF, tidak masuk, total
-  cStat.querySelectorAll('tbody tr').forEach(tr=>{ const t=tr.textContent.trim(); if(!/^(Masuk|OFF)/.test(t)) tr.remove(); });
   el.querySelector('.s-stat').appendChild(cStat);
   // kolom yang tidak perlu di slide: No & Site
   el.querySelectorAll('.s-hub table, .s-band table').forEach(t=>t.querySelectorAll('tr').forEach(tr=>{ [...tr.children].slice(0,3).forEach((c,ix)=>{ if(ix===0||ix===2) c.style.display='none'; }); }));
