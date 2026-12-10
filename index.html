@@ -588,7 +588,7 @@ function prepareLC(raw){
 }
 function prepare(raw){
   const seen = new Set();
-  ROWS = raw.filter(r=>r['NIK'] && /DRIVER|ASS|KERNET/i.test(String(r['JOBDESK']||''))).map(r=>{
+  ROWS = raw.filter(r=>r['NIK']).map(r=>{
     const o = {
       site: SITE_LABEL[r['SITE']] || r['SITE'] || '', nik: String(r['NIK']).trim(), nama: String(r['NAMA']||'').trim(),
       job: normJob(r['JOBDESK']), fac: String(r['FACILITY']||'').trim().replace(/^KLO\b/i,'KLS'), date: normDate(r['ABSEN_DATE']),
@@ -911,7 +911,7 @@ const ATT_BANDS = [
 const attBandOf = att => ATT_BANDS.find(b=>att>=b.lo && att<b.hi) || ATT_BANDS[0];
 let BAND_SEL = null;   // {fac, band} -> filter Daftar Driver
 function renderBand(rows){
-  const P = people(rows).filter(p=>p.att!=null && (p.job==='DRIVER'||p.job==='ASST DRIVER'||$('fJob').value));
+  const P = people(rows).filter(p=>p.att!=null);
   const facs = uniq(P.map(p=>p.fac)).filter(Boolean).sort();
   const mk = (list, g) => { const o={g, site:uniq(list.map(p=>p.site)).join(', '), n:list.length};
     ATT_BANDS.forEach(b=>o[b.k]=list.filter(p=>attBandOf(p.att)===b).length);
@@ -920,7 +920,7 @@ function renderBand(rows){
   const tot = mk(P, 'GRAND TOTAL'); tot.site=''; tot._st=false;
   const mx = k => Math.max(1, ...data.map(d=>d[k]));
   const heat = b => r => { if(r._st===false || !r[b.k]) return 'cursor:pointer'; const a=0.10+0.65*r[b.k]/mx(b.k); return `background:rgba(${b.c},${a.toFixed(2)});${a>0.5?'color:#fff;':''}cursor:pointer`; };
-  $('bandDesc').innerHTML = `Jumlah orang menurut % kehadiran masing-masing di periode terpilih (masuk ÷ hari wajib masuk) · Driver & Asst Driver · urut dari tertinggi · <b>kolom terakhir = jumlah orang yang memenuhi target kehadiran bulan itu (${fmt(CUR&&CUR.tgt||CONFIG.ATT_TARGET,2)}% untuk periode ini)</b> · klik angka untuk melihat nama orangnya di Daftar Driver`;
+  $('bandDesc').innerHTML = `Jumlah orang menurut % kehadiran masing-masing di periode terpilih (masuk ÷ hari wajib masuk) · semua jabatan (ikut filter Jabatan) · urut dari tertinggi · <b>kolom terakhir = jumlah orang yang memenuhi target kehadiran bulan itu (${fmt(CUR&&CUR.tgt||CONFIG.ATT_TARGET,2)}% untuk periode ini)</b> · klik angka untuk melihat nama orangnya di Daftar Driver`;
   sortTable('tBand', [
     {k:'_no', l:'No', f:()=>''},
     {k:'g', l:'Facility', al:'l', f:r=>`<b>${r.g}</b>`},
