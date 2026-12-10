@@ -313,6 +313,11 @@ def main():
                 "actual_values": ra.value_counts().head(25).to_dict(),
                 "actual_empty_plan_values": rp[ra.isin(["", "nan"])].value_counts().head(10).to_dict(),
                 "n_rows": int(len(raw)), "n_actual_filled": int((~ra.isin(["", "nan"])).sum())}
+            col = lambda n: raw.loc[:, [h.upper() == n for h in header]].iloc[:, 0].astype(str).str.strip() if n in [h.upper() for h in header] else pd.Series("", index=raw.index)
+            nod = col("DESCRIPTION").isin(["", "nan"]) & col("TIME ABSEN IN").isin(["", "nan"]) & col("TIME ABSEN OUT").isin(["", "nan"])
+            meta["roster_actual"][title]["no_desc_no_time"] = {
+                "actual": (ra[nod].replace({"": "(kosong)", "nan": "(kosong)"})).value_counts().head(15).to_dict(),
+                "sample": raw.loc[nod, [h for h in header if h.upper() in ("NAMA", "ABSEN_DATE", "ROSTER", "ROSTER ACTUAL")]].head(12).astype(str).values.tolist()}
         master = dedup_cols(alias_cols(pd.DataFrame(rows[hi + 1:], columns=header)), title)
         if df is None:
             df = master
