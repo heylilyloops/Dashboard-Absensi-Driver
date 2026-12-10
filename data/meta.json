@@ -1,17 +1,105 @@
 {
-  "updated_at": "2026-12-10T10:50+07:00",
+  "updated_at": "2026-12-10T12:27+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
     "NDC_SIDOARJO.csv": 11401,
-    "RDC_TALLO.csv": 2924
+    "RDC_TALLO.csv": 2924,
+    "RDC_TAMORA.csv": 1442
+  },
+  "tabs": [
+    "NDC Jababeka",
+    "NDC Cikupa",
+    "NDC Sidoarjo",
+    "RDC Tallo",
+    "RDC Tamora"
+  ],
+  "headers": {
+    "NDC Jababeka": [
+      "NIK",
+      "NAMA",
+      "JOBDESK",
+      "FACILITY",
+      "ABSEN_DATE",
+      "ROSTER",
+      "FINGER_TIME",
+      "ROSTER PEOPLEPRO",
+      "TIME ABSEN IN",
+      "TIME ABSEN OUT",
+      "ABSEN IN",
+      "ABSEN OUT",
+      "DESCRIPTION",
+      "Month"
+    ],
+    "NDC Cikupa": [
+      "NIK",
+      "NAMA",
+      "JOBDESK",
+      "FACILITY",
+      "ABSEN_DATE",
+      "ROSTER",
+      "FINGER_TIME",
+      "ROSTER PEOPLEPRO",
+      "TIME ABSEN IN",
+      "TIME ABSEN OUT",
+      "ABSEN IN",
+      "ABSEN OUT",
+      "DESCRIPTION",
+      "Month"
+    ],
+    "NDC Sidoarjo": [
+      "NIK",
+      "NAMA",
+      "JOBDESK",
+      "FACILITY",
+      "ABSEN_DATE",
+      "ROSTER",
+      "FINGER_TIME",
+      "ROSTER PEOPLEPRO",
+      "TIME ABSEN IN",
+      "TIME ABSEN OUT",
+      "ABSEN IN",
+      "ABSEN OUT",
+      "DESCRIPTION"
+    ],
+    "RDC Tallo": [
+      "NIK",
+      "NAMA",
+      "JOBDESK",
+      "FACILITY",
+      "ABSEN_DATE",
+      "ROSTER",
+      "FINGER_TIME",
+      "ROSTER PEOPLEPRO",
+      "TIME ABSEN IN",
+      "TIME ABSEN OUT",
+      "ABSEN IN",
+      "ABSEN OUT",
+      "DESCRIPTION"
+    ],
+    "RDC Tamora": [
+      "NIK",
+      "NAMA",
+      "JOBDESK",
+      "FACILITY",
+      "ABSEN_DATE",
+      "ROSTER",
+      "FINGER_TIME",
+      "ROSTER PEOPLEPRO",
+      "TIME ABSEN IN",
+      "TIME ABSEN OUT",
+      "ABSEN IN",
+      "ABSEN OUT",
+      "DESCRIPTION",
+      "ROSTER ACTUAL"
+    ]
   },
   "variable_income": {
     "status": "ok",
     "update_label": "20 Nov 2026",
     "ot_until": "2026-11-15",
     "insentif_until": "2026-11-18",
-    "rows": 15040
+    "rows": 15045
   },
   "lc": {
     "status": "ok",
@@ -404,6 +492,11 @@
       "master_desc": 168,
       "master_filled": 0,
       "master_conflict": 0
+    },
+    "RDC Tamora": {
+      "duplicate_columns": [
+        "ROSTER"
+      ]
     }
   }
 }
