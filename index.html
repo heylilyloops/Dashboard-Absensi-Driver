@@ -144,7 +144,7 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide{width:1600px;height:900px;background:#fff;border-radius:6px;transform-origin:center center;display:flex;flex-direction:column;padding:44px 56px 28px;box-sizing:border-box;flex:none}
 .sv-slide .s-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .sv-slide .s-kick{font-size:15px;font-weight:700;color:#257de0;letter-spacing:.06em;text-transform:uppercase}
-.sv-slide h1{margin:6px 0 0;font-size:36px;line-height:1.2;color:#0f1f5c;font-weight:800;max-width:1200px}
+.sv-slide h1{margin:4px 0 0;font-size:30px;line-height:1.2;color:#0f1f5c;font-weight:800;max-width:1200px}
 .sv-slide .s-per{font-size:15px;color:#64748b;text-align:right;white-space:nowrap}
 .sv-slide .s-pts{display:flex;gap:14px;margin:18px 0 16px}
 .sv-slide .s-pt{flex:1;border-left:4px solid #257de0;background:#f1f5fb;padding:10px 14px;border-radius:4px;font-size:16px;color:#1e293b;line-height:1.4}
@@ -162,16 +162,23 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide .s-body table{font-size:15px}
 .sv-slide .s-body td,.sv-slide .s-body th{padding:7px 10px!important}
 .sv-slide .s-body td.num{font-size:15px}
-.sv-slide .s-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+.sv-slide .s-kpi{margin:14px 0 12px}
+.sv-slide .s-kpi .sum3{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.sv-slide .s-kpi .tile{padding:10px 10px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
+.sv-slide .s-kpi .tile .v{font-size:32px;line-height:1.1}
+.sv-slide .s-kpi .tile .q{font-size:14px;margin-top:2px}
+.sv-slide .s-kpi .tile .n{font-size:11.5px;line-height:1.35}
+.sv-slide .s-kpi .tile .tgt{font-size:12.5px;display:block;width:max-content;margin:6px auto 0;padding:4px 10px}
+.sv-slide .s-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .sv-slide .s-col{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-.sv-slide .s-h{font-size:17px;font-weight:800;color:#0f1f5c;margin-top:4px}
-.sv-slide .s-tb table{width:100%;font-size:13.5px}
-.sv-slide .s-tb td,.sv-slide .s-tb th{padding:5px 8px!important}
-.sv-slide .s-tb td.num{font-size:13.5px}
+.sv-slide .s-h{font-size:16px;font-weight:800;color:#0f1f5c;margin-top:2px}
+.sv-slide .s-tb table{width:100%;font-size:12.5px}
+.sv-slide .s-tb td,.sv-slide .s-tb th{padding:4px 7px!important}
+.sv-slide .s-tb td.num{font-size:12.5px}
 .sv-slide .s-tb th{font-size:11px}
 .sv-slide .s-ch .sd-legend{font-size:13px;margin:0}
 .sv-slide .s-ch .sd-legend span[style*='margin-left']{display:none}
-.sv-slide .s-ch svg{height:210px}
+.sv-slide .s-ch svg{height:185px}
 .sv-slide .s-stat table{font-size:12.5px}.sv-slide .s-stat td,.sv-slide .s-stat th{padding:3px 6px!important}
 .sv-slide .s-stat td.num{font-size:12.5px}.sv-slide .s-stat td.l{white-space:normal;min-width:120px}
 .sv-slide .s-hub table tbody{counter-reset:sno}
@@ -807,10 +814,11 @@ function showSlide(){
   const sites = SLD.list, k = SLD.i, site = sites[k], el = $('svSlide');
   // render dashboard sementara untuk site ini, ambil hasilnya, lalu kembalikan filter semula
   const keep = {s:$('fSite').value, f:$('fFac').value};
-  $('fSite').value = site; $('fFac').value = ''; $('cStatDow').style.width = '660px'; render();
+  $('fSite').value = site; $('fFac').value = ''; $('cStatDow').style.width = '700px'; render();
   const hub = SLD.hub, band = SLD.band, st = SLD.stat, TG = CUR.tgt || CONFIG.ATT_TARGET;
   const cHub = $('tHub').cloneNode(true), cBand = $('tBand').cloneNode(true), cStat = $('tStatDow').cloneNode(true);
   const cChart = $('cStatDow').cloneNode(true), cLg = $('cStatDow').previousElementSibling.cloneNode(true);
+  const cSum = $('sum').cloneNode(true); cSum.removeAttribute('id');
   [cHub,cBand,cStat,cChart].forEach(x=>{ x.removeAttribute('id'); x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); });
   const P3att = hub.tot.att;
   $('cStatDow').style.width = ''; $('fSite').value = keep.s; $('fFac').value = keep.f; render();
@@ -830,13 +838,14 @@ function showSlide(){
     {c:att(lowA)<TG?'bad':'', h:`${DAYS[lowA]}: ${fmt(att(lowA),1)}%`, t:`hari dengan kehadiran terendah${below.length?` · di bawah target: ${below.map(x=>x.g).join(', ')}`:''}`},
   ];
   el.innerHTML = `<div class="s-top"><div><div class="s-kick">Kehadiran Driver &amp; Asst Driver · ${SITE_LABEL_FULL(site)}</div><h1>${title}</h1></div><div class="s-per">${dLbl($('fFrom').value)} – ${dLbl($('fTo').value)} ${$('fTo').value.slice(0,4)}${keep.f?'<br>'+keep.f:''}</div></div>
-    <div class="s-pts">${pts.map(p=>`<div class="s-pt ${p.c}"><b>${p.h}</b>${p.t}</div>`).join('')}</div>
+    <div class="s-kpi"></div>
     <div class="s-grid">
       <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
         <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div></div>
       <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-ch"></div><div class="s-tb s-stat"></div></div>
     </div>
     <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
+  el.querySelector('.s-kpi').appendChild(cSum);
   el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand);
   el.querySelector('.s-ch').append(cLg, cChart);
   el.querySelector('.s-stat').appendChild(cStat);
