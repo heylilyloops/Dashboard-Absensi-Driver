@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T19:11+07:00",
+  "updated_at": "2026-12-10T21:44+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
@@ -431,8 +431,8 @@
         "date_max": "2026-12-09"
       },
       "CORP SIDOARJO": {
-        "rows": 16451,
-        "kept": 4780,
+        "rows": 16509,
+        "kept": 4838,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -481,7 +481,7 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "CORP TALLO": {
         "rows": 18062,
@@ -591,8 +591,8 @@
       }
     },
     "errors": [],
-    "rows_all": 40734,
-    "rows": 3418
+    "rows_all": 40792,
+    "rows": 3433
   },
   "sources": {
     "RDC Tallo": {
