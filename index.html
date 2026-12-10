@@ -837,7 +837,7 @@ function showSlide(){
     {c:hub.tot.ALPA?'bad':'', h:`${fmt(hub.tot.ALPA)} mangkir · ${fmt(hub.tot.LAINNYA)} tanpa ket.`, t:`cuti ${fmt(hub.tot.CUTI)} · sakit ${fmt(hub.tot.SAKIT)} · izin ${fmt(hub.tot.IZIN)} hari`},
     {c:att(lowA)<TG?'bad':'', h:`${DAYS[lowA]}: ${fmt(att(lowA),1)}%`, t:`hari dengan kehadiran terendah${below.length?` · di bawah target: ${below.map(x=>x.g).join(', ')}`:''}`},
   ];
-  el.innerHTML = `<div class="s-top"><div><div class="s-kick">Kehadiran Driver &amp; Asst Driver · ${SITE_LABEL_FULL(site)}</div><h1>${title}</h1></div><div class="s-per">${dLbl($('fFrom').value)} – ${dLbl($('fTo').value)} ${$('fTo').value.slice(0,4)}${keep.f?'<br>'+keep.f:''}</div></div>
+  el.innerHTML = `<div class="s-top"><div><div class="s-kick">Kehadiran Driver &amp; Asst Driver</div><h1>${SITE_LABEL_FULL(site)}</h1></div><div class="s-per">${dLbl($('fFrom').value)} – ${dLbl($('fTo').value)} ${$('fTo').value.slice(0,4)}${keep.f?'<br>'+keep.f:''}</div></div>
     <div class="s-kpi"></div>
     <div class="s-grid">
       <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
