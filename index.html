@@ -212,14 +212,18 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sp{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .sph{background:#13264d;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .sph svg{width:18px;height:18px}.sph em{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;opacity:.8;font-size:13px}
-.spb{padding:6px 8px;min-height:0;overflow:hidden;flex:1}
-.spb table{width:100%;font-size:13px}
-.spb th{background:#2b3f63!important;color:#fff!important;font-size:10px!important;padding:4px 6px!important}
-.spb td{padding:3px 7px!important;line-height:1.3}.spb td.num{font-size:12.5px}
+.spb{padding:8px 10px;min-height:0;overflow:hidden;flex:1;display:flex;flex-direction:column}
+.spb table{width:100%;font-size:13.5px;border-collapse:collapse}
+.spb th{background:#2b3f63!important;color:#fff!important;font-size:10.5px!important;padding:6px 8px!important;letter-spacing:.03em}
+.spb td{padding:4px 8px!important;line-height:1.35}
+.p-hub td,.p-band td{padding:2px 8px!important}
+.p-hub th,.p-band th{padding:4px 6px!important}
+.spb td.num{font-size:13.5px!important}
 .spb tfoot td{background:#e8eef8!important;color:#0f1f5c!important;font-weight:800}
 .p-dur td br,.p-stat td br{display:none}
-.p-dur td:first-child,.p-stat td:first-child{white-space:normal;max-width:190px}
-.p-dur td .sub{display:inline;margin-left:3px;font-size:10px}
+.p-dur td:first-child,.p-stat td:first-child{white-space:nowrap}
+.p-dur td .sub{display:inline;margin-left:3px;font-size:9.5px}
+.p-dur table td.num,.p-dur table th{padding-left:4px!important;padding-right:5px!important}
 .p-hub tbody{counter-reset:sno}
 .sb{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;background:#fff;border:1px solid #e2e8f0;border-left:5px solid #f59e0b;border-radius:12px;padding:8px 14px}
 .si ul{margin:2px 0 0;padding-left:18px;font-size:12px;color:#1e293b;line-height:1.45}
@@ -227,7 +231,7 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sih svg{width:18px;height:18px;color:#f59e0b}.sah svg{width:18px;height:18px;color:#c2410c}
 .sa{background:#fffbea;border:1px solid #f7e3a1;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
 .sae{flex:1;font-size:12px;line-height:1.45;outline:none;margin-top:2px;min-height:40px;color:#1e293b}
-.sae:empty::before{content:attr(data-ph);color:#b59b4a}
+
 .sv-slide .s-foot{display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:10px}
 .sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
@@ -923,16 +927,21 @@ function showSlide(){
     </div>
     <div class="sb">
       <div class="si"><div class="sih">${svIco('bulb')}<span>Insight</span></div><ul>${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div class="sa"><div class="sah">${svIco('target')}<span>Action Plan</span></div><div class="sae" contenteditable="true" data-ph="Klik untuk menulis action plan…">${ap}</div></div>
+      <div class="sa"><div class="sah">${svIco('target')}<span>Action Plan</span></div><div class="sae" contenteditable="true">${ap}</div></div>
     </div>
     <div class="s-foot"><span>Target kehadiran = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
   el.querySelector('.p-hub .spb').appendChild(cHub); el.querySelector('.p-band .spb').appendChild(cBand);
-  cDur.querySelectorAll('td:first-child').forEach(td=>{ td.innerHTML = td.innerHTML.replace(/\s*\([^)]*\)/g,''); });
+  [cDur,cStat].forEach(t=>t.querySelectorAll('td:first-child').forEach(td=>{ td.innerHTML = td.innerHTML.replace(/\s*\([^)]*\)/g,'').replace('Masuk, jam tidak terukur','Jam tidak terukur'); }));
   el.querySelector('.p-stat .spb').appendChild(cStat); el.querySelector('.p-dur .spb').appendChild(cDur);
   el.querySelectorAll('.p-hub table, .p-band table').forEach(t=>t.querySelectorAll('tr').forEach(tr=>{ [...tr.children].slice(0,3).forEach((c,ix)=>{ if(ix===0||ix===2) c.style.display='none'; }); }));
   const ed = el.querySelector('.sae'); ed.addEventListener('input',()=>{ try{ localStorage.setItem(apKey, ed.innerHTML); }catch(e){} });
   ed.addEventListener('keydown', e=>e.stopPropagation());
-  requestAnimationFrame(()=>{ el.querySelectorAll('.spb').forEach(c=>{ c.style.zoom=1; const r=(c.clientHeight-2)/c.scrollHeight; if(r<1) c.style.zoom=Math.max(.6,r); }); });
+  requestAnimationFrame(()=>{ el.querySelectorAll('.spb').forEach(c=>{ const t=c.querySelector('table'); c.style.zoom=1; if(t) t.style.height='';
+      const r=(c.clientHeight-2)/c.scrollHeight, rw=c.clientWidth/c.scrollWidth;
+      if(rw<1){ c.style.zoom=Math.max(.6,Math.min(rw,r)); }
+      else if(r<0.97) c.style.zoom=Math.max(.6,r);          // terlalu panjang -> kecilkan
+      else if(t) t.style.height=(c.clientHeight-16)+'px';   // masih ada ruang -> baris direnggangkan sampai penuh
+    }); });
   $('svPage').textContent = sites.length>1 ? `${SITE_LABEL_FULL(site)} · slide ${k+1} dari ${sites.length} · ← → ganti site · Esc keluar` : `${SITE_LABEL_FULL(site)} · Esc keluar`;
   fitSlide();
 }
