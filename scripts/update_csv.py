@@ -160,6 +160,42 @@ def dedup_cols(df, title):
     return out
 
 
+def fix_drag_nik(df, title):
+    """NIK yang ikut naik karena sel ditarik (drag-fill) di Google Sheets: nama sama, NIK berurutan
+    (E02089, E02090, ...), tanggal tidak tumpang tindih -> semua disatukan ke NIK yang paling banyak barisnya."""
+    import re as _re
+    if "NIK" not in df.columns or "NAMA" not in df.columns:
+        return df
+    nm = df["NAMA"].astype(str).str.strip().str.upper()
+    nik = df["NIK"].astype(str).str.strip()
+    fixes = {}
+    for name, idx in df.groupby(nm).groups.items():
+        ks = nik.loc[idx]
+        if ks.nunique() < 2 or not name or name == "NAN":
+            continue
+        cnt = ks.value_counts()
+        parts = {k: _re.match(r"^(\D*)(\d+)$", k) for k in cnt.index}
+        if not all(parts.values()) or len({m.group(1) for m in parts.values()}) != 1:
+            continue
+        nums = sorted(int(m.group(2)) for m in parts.values())
+        main0 = cnt.index[0]
+        small = all(cnt[k] <= 2 for k in cnt.index if k != main0)   # NIK "liar" cuma muncul 1-2 hari
+        if nums[-1] - nums[0] != len(nums) - 1 and not (small and nums[-1] - nums[0] <= 50):
+            continue                                       # harus berurutan, atau NIK lain hanya 1-2 hari & berdekatan
+        dates = df.loc[idx, "ABSEN_DATE"].astype(str)
+        if dates.duplicated().any():                      # tanggal dobel = kemungkinan dua orang berbeda
+            continue
+        main = sorted(cnt.index, key=lambda k: (-cnt[k], int(parts[k].group(2))))[0]
+        for k in cnt.index:
+            if k != main:
+                fixes[k] = main
+        df.loc[idx, "NIK"] = main
+    if fixes:
+        print(f"  {title}: {len(fixes)} NIK hasil drag-fill disatukan ({len(set(fixes.values()))} orang)")
+        SRC_INFO.setdefault(title, {})["nik_dragfill"] = {"fixed_nik": len(fixes), "people": sorted(set(fixes.values()))}
+    return df
+
+
 def fix_layout(df, title):
     """Samakan tab yang formatnya beda (mis. RDC Tallo) dengan format NDC."""
     for c in COLUMNS:
@@ -337,6 +373,7 @@ def main():
             SRC_INFO.setdefault(title, {}).update(master_desc=int(len(m)), master_filled=int(use.sum()), master_conflict=int(diff.sum()))
             print(f"  {title}: {int(use.sum())} Keterangan kosong diisi dari DESCRIPTION tab master ({int(diff.sum())} beda isi, dipakai versi file sumber)")
         df = dedup_cols(df, title)
+        df = fix_drag_nik(df, title)
         for c in COLUMNS:
             if c not in df.columns:
                 df[c] = ""
