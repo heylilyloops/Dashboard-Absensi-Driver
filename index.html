@@ -187,6 +187,47 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide .s-dur table{font-size:12px;table-layout:auto;width:100%}
 .sv-slide .s-dur td:first-child,.sv-slide .s-dur th:first-child{white-space:normal;min-width:0;max-width:170px}
 .sv-slide .s-dur td .sub{font-size:10px}.sv-slide .s-dur td,.sv-slide .s-dur th{padding:3px 6px!important}
+.sv-slide{padding:20px 28px 12px!important;background:#f6f8fb!important;gap:9px}
+.sv-head{display:flex;justify-content:space-between;align-items:baseline}
+.sv-head .sv-k{font-size:13px;font-weight:800;letter-spacing:.08em;color:#257de0;text-transform:uppercase;margin-right:12px}
+.sv-head .sv-t{font-size:26px;font-weight:800;color:#0f1f5c}
+.sv-head .sv-p{font-size:14px;color:#64748b}
+.kr{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kc{border-radius:14px;padding:9px 12px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.kc .kh{display:flex;align-items:center;gap:8px;align-self:stretch}
+.kc .ki{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.kc .ki svg{width:16px;height:16px}
+.kc .kt{font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#0f1f5c;text-align:left;line-height:1.2}
+.kc .kv{font-size:32px;font-weight:800;color:#0f172a;line-height:1.1;margin-top:2px}
+.kc .kp{font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px}
+.kc .kp.ok{background:#e3f6e9;color:#15803d;border:1px solid #b7e4c7}.kc .kp.no{background:#fde8e8;color:#c81e1e;border:1px solid #f5c2c2}
+.kc .kn{font-size:11px;color:#475569;line-height:1.3}
+.kc.blue{background:#eef6ff;border-color:#bcdcff}.kc.blue .ki{background:#1d8cf0}
+.kc.green{background:#eefaf2;border-color:#bfe8cd}.kc.green .ki{background:#16a34a}
+.kc.red{background:#fff1f1;border-color:#f8c9c9}.kc.red .ki{background:#ef4444}
+.kc.purple{background:#f5f2ff;border-color:#d9d0fb}.kc.purple .ki{background:#7c5cf0}
+.kc.cyan{background:#ecfbfd;border-color:#b8eaf2}.kc.cyan .ki{background:#0bb3cf}
+.kc.orange{background:#fff6ee;border-color:#fbd6b4}.kc.orange .ki{background:#f97316}
+.sg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.sp{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.sph{background:#13264d;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.sph svg{width:18px;height:18px}.sph em{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;opacity:.8;font-size:13px}
+.spb{padding:6px 8px;min-height:0;overflow:hidden;flex:1}
+.spb table{width:100%;font-size:12.5px}
+.spb th{background:#2b3f63!important;color:#fff!important;font-size:10px!important;padding:4px 6px!important}
+.spb td{padding:2px 6px!important;line-height:1.3}.spb td.num{font-size:12.5px}
+.spb tfoot td{background:#e8eef8!important;color:#0f1f5c!important;font-weight:800}
+.p-dur td br,.p-stat td br{display:none}
+.p-dur td:first-child,.p-stat td:first-child{white-space:normal;max-width:190px}
+.p-dur td .sub{display:inline;margin-left:3px;font-size:10px}
+.p-hub tbody{counter-reset:sno}
+.sb{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;background:#fff;border:1px solid #e2e8f0;border-left:5px solid #f59e0b;border-radius:12px;padding:8px 14px}
+.si ul{margin:2px 0 0;padding-left:18px;font-size:12px;color:#1e293b;line-height:1.45}
+.sih,.sah{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#0f1f5c}
+.sih svg{width:18px;height:18px;color:#f59e0b}.sah svg{width:18px;height:18px;color:#c2410c}
+.sa{background:#fffbea;border:1px solid #f7e3a1;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
+.sae{flex:1;font-size:12px;line-height:1.45;outline:none;margin-top:2px;min-height:40px;color:#1e293b}
+.sae:empty::before{content:attr(data-ph);color:#b59b4a}
 .sv-slide .s-foot{display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:10px}
 .sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
@@ -815,48 +856,82 @@ function slidePeriod_unused(){ const s=$('fSite').value, fa=$('fFac').value, j=$
 function cloneCard(id){ const c=$(id).closest('.card').cloneNode(true); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); return c; }
 // satu slide per site: rekap per facility + sebaran % kehadiran + status MPP per hari
 function slideSites(){ const s=$('fSite').value; return s ? [s] : uniq(ROWS.map(r=>r.site)).filter(x=>SITE_CLR[x]||true).sort((a,b)=>Object.keys(SITE_CLR).indexOf(a)-Object.keys(SITE_CLR).indexOf(b)); }
+const SV_ICON = {
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+  x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.6 1-1.1a5.5 5.5 0 0 0 0-7.7z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  table:'<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/>',
+  bars:'<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/>',
+  week:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h2M12 14h2M16 14h2M8 18h2"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+};
+const svIco = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SV_ICON[k]}</svg>`;
 function showSlide(){
   const sites = SLD.list, k = SLD.i, site = sites[k], el = $('svSlide');
   // render dashboard sementara untuk site ini, ambil hasilnya, lalu kembalikan filter semula
   const keep = {s:$('fSite').value, f:$('fFac').value};
-  $('fSite').value = site; $('fFac').value = ''; $('cStatDow').style.width = '700px'; render();
-  const hub = SLD.hub, band = SLD.band, st = SLD.stat, TG = CUR.tgt || CONFIG.ATT_TARGET;
+  $('fSite').value = site; $('fFac').value = ''; render();
+  const hub = SLD.hub, band = SLD.band, st = SLD.stat, du = SLD.dur, TG = CUR.tgt || CONFIG.ATT_TARGET;
   const cHub = $('tHub').cloneNode(true), cBand = $('tBand').cloneNode(true), cStat = $('tStatDow').cloneNode(true), cDur = $('tDur').cloneNode(true);
-  const cChart = $('cStatDow').cloneNode(true), cLg = $('cStatDow').previousElementSibling.cloneNode(true);
-  const cSum = $('sum').cloneNode(true); cSum.removeAttribute('id');
-  [cHub,cBand,cStat,cChart,cDur].forEach(x=>{ x.removeAttribute('id'); x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); });
-  const P3att = hub.tot.att;
-  $('cStatDow').style.width = ''; $('fSite').value = keep.s; $('fFac').value = keep.f; render();
-  // pesan utama
+  [cHub,cBand,cStat,cDur].forEach(x=>{ x.removeAttribute('id'); x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); });
+  // isi kartu KPI diambil dari kartu ringkasan dashboard
+  const tiles = [...$('sum').querySelectorAll('.tile')].map(t=>{ const n=t.querySelector('.n'); const g=n&&n.querySelector('.tgt'); const gt=g?g.textContent:''; const gok=g?g.classList.contains('ok'):null; if(g) g.remove();
+    return {v:t.querySelector('.v').textContent, q:t.querySelector('.q').textContent.replace('⚠','').trim(), n:n?n.textContent.trim():'', gt, gok}; });
+  $('fSite').value = keep.s; $('fFac').value = keep.f; render();
   const pct = v => v==null?'–':fmt(v,2)+'%';
-  const IN = st.data.find(o=>o.k==='MASUK'); const idx=[0,1,2,3,4,5,6];
-  const att = i => IN ? IN['d'+i]/(IN['d'+i]+st.notIn['d'+i])*100 : null;
-  const lowA = idx.slice().sort((a,b)=>att(a)-att(b))[0];
-  const ok = P3att!=null && P3att>=TG-1e-9;
-  const below = hub.data.filter(x=>x.sched>0 && x.att!=null && x.att<x.tgt-1e-9);
+  // ---- kartu KPI (warna & ikon per kartu)
+  const C = [['blue','users'],['green','check'],['red','x'],['purple','cal'],['cyan','heart'],['orange','clock']];
+  const att = hub.tot.att, ok = att!=null && att>=TG-1e-9;
+  const pill = (i,t) => {
+    if(i===1) return `<span class="kp ${ok?'ok':'no'}">${ok?'✓ Achieved':'✕ Target '+fT(TG)+'%'}</span>`;
+    if(i===2) return `<span class="kp ${hub.tot.ALPA?'no':'ok'}">${hub.tot.ALPA?`${fmt(hub.tot.ALPA)} hari mangkir`:'✓ Tanpa mangkir'}</span>`;
+    if(i===5){ const v=parseFloat(t.v.replace(',','.')); return `<span class="kp ${v>10?'no':'ok'}">${v>10?'⚠ Lewat batas aman':'✓ Aman'}</span>`; }
+    return '';
+  };
+  const kpis = tiles.map((t,i)=>`<div class="kc ${C[i][0]}"><div class="kh"><span class="ki">${svIco(C[i][1])}</span><span class="kt">${t.q}</span></div>
+      <div class="kv">${t.v}</div>${pill(i,t)}<div class="kn">${t.n.replace(/\*+/g,'')}</div></div>`).join('');
+  // ---- insight otomatis
+  const IN = st.data.find(o=>o.k==='MASUK'), OFF = st.data.find(o=>o.k==='OFF'); const idx=[0,1,2,3,4,5,6];
+  const attD = i => IN ? IN['d'+i]/(IN['d'+i]+st.notIn['d'+i])*100 : null;
+  const lowA = idx.slice().sort((a,b)=>attD(a)-attD(b))[0], hiNot = idx.slice().sort((a,b)=>st.notIn['d'+b]-st.notIn['d'+a])[0];
+  const offMax = OFF ? idx.slice().sort((a,b)=>OFF['d'+b]-OFF['d'+a])[0] : null;
+  const fac = hub.data.filter(x=>x.sched>0), low = fac.slice().sort((a,b)=>(a.att??999)-(b.att??999))[0];
+  const below = fac.filter(x=>x.att!=null && x.att<x.tgt-1e-9);
   const u90 = band.tot.b80+band.tot.b70+band.tot.b0;
-  const title = `${SITE_LABEL_FULL(site)}: kehadiran ${pct(P3att)} ${ok?`melampaui target ${fT(TG)}%`:`di bawah target ${fT(TG)}% (−${fmt(TG-P3att,2)})`}, ${fmt(band.tot.okP,0)}% driver memenuhi target individu`;
-  const pts = [
-    {c:ok?'good':'bad', h:pct(P3att), t:`kehadiran · target ${fT(TG)}% · ${fmt(hub.tot.kar)} orang`},
-    {c:band.tot.okP>=90?'good':'bad', h:`${fmt(band.tot.ok)} / ${fmt(band.tot.n)} orang`, t:`memenuhi target individu · ${fmt(u90)} orang < 90%`},
-    {c:hub.tot.ALPA?'bad':'', h:`${fmt(hub.tot.ALPA)} mangkir · ${fmt(hub.tot.LAINNYA)} tanpa ket.`, t:`cuti ${fmt(hub.tot.CUTI)} · sakit ${fmt(hub.tot.SAKIT)} · izin ${fmt(hub.tot.IZIN)} hari`},
-    {c:att(lowA)<TG?'bad':'', h:`${DAYS[lowA]}: ${fmt(att(lowA),1)}%`, t:`hari dengan kehadiran terendah${below.length?` · di bawah target: ${below.map(x=>x.g).join(', ')}`:''}`},
+  const b3 = du.data.find(o=>o.k==='B3'), hi12 = idx.slice().sort((a,b)=>(b3['d'+b]/(du.totM['d'+b]||1))-(b3['d'+a]/(du.totM['d'+a]||1)))[0];
+  const p12 = i => du.totM['d'+i] ? b3['d'+i]/du.totM['d'+i]*100 : 0;
+  const ins = [
+    `<b>Kehadiran:</b> ${pct(att)} ${ok?`✅ di atas target ${fT(TG)}%`:`❗ di bawah target ${fT(TG)}% (−${fmt(TG-att,2)})`}${below.length?` · facility di bawah target: <b>${below.map(x=>x.g).join(', ')}</b>`:low?` · terendah ${low.g} (${pct(low.att)})`:''}.`,
+    `<b>Per orang:</b> ${fmt(band.tot.ok)} dari ${fmt(band.tot.n)} orang (${fmt(band.tot.okP,1)}%) memenuhi target${u90?` · <b>${fmt(u90)} orang di bawah 90%</b>`:''}.`,
+    `<b>Tidak masuk:</b> cuti ${fmt(hub.tot.CUTI)} · sakit ${fmt(hub.tot.SAKIT)} · izin ${fmt(hub.tot.IZIN)} · mangkir ${fmt(hub.tot.ALPA)} · tanpa ket. ${fmt(hub.tot.LAINNYA)} hari; paling banyak hari <b>${DAYS[hiNot]}</b> (${fmt(st.notIn['d'+hiNot],1)} orang/hari)${offMax!=null?`, OFF menumpuk di ${DAYS[offMax]}`:''}.`,
+    `<b>Jam kerja:</b> rata-rata ${hhmm(du.avgDur.avg)} sehari · kerja &gt; 12 jam paling sering hari <b>${DAYS[hi12]}</b> (${fmt(p12(hi12),0)}% hari kerja).`,
   ];
-  el.innerHTML = `<div class="s-top"><div><div class="s-kick">Kehadiran Driver &amp; Asst Driver</div><h1>${SITE_LABEL_FULL(site)}</h1></div><div class="s-per">${dLbl($('fFrom').value)} – ${dLbl($('fTo').value)} ${$('fTo').value.slice(0,4)}${keep.f?'<br>'+keep.f:''}</div></div>
-    <div class="s-kpi"></div>
-    <div class="s-grid">
-      <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
-        <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div></div>
-      <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-tb s-stat"></div>
-        <div class="s-h">Lama kerja per hari (rata-rata orang per hari · % dari hari yang terukur)</div><div class="s-tb s-dur"></div></div>
+  // action plan: diketik langsung di slide, tersimpan di browser ini per site & periode
+  const apKey = `ap|${site}|${$('fFrom').value}|${$('fTo').value}`; let ap=''; try{ ap = localStorage.getItem(apKey)||''; }catch(e){}
+  const panel = (ic, t, cls) => `<div class="sp ${cls}"><div class="sph">${svIco(ic)}<span>${t}</span></div><div class="spb"></div></div>`;
+  el.innerHTML = `<div class="sv-head"><div><span class="sv-k">Kehadiran Driver &amp; Asst Driver</span><span class="sv-t">${SITE_LABEL_FULL(site)}</span></div><div class="sv-p">${dLbl($('fFrom').value)} – ${dLbl($('fTo').value)} ${$('fTo').value.slice(0,4)}${keep.f?' · '+keep.f:''}</div></div>
+    <div class="kr">${kpis}</div>
+    <div class="sg">
+      ${panel('table','Rekap kehadiran per facility','p-hub')}
+      ${panel('week','Status MPP per hari <em>(rata-rata orang per hari)</em>','p-stat')}
+      ${panel('bars','Sebaran % kehadiran per orang','p-band')}
+      ${panel('clock','Lama kerja per hari <em>(rata-rata orang per hari)</em>','p-dur')}
     </div>
-    <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
-  el.querySelector('.s-kpi').appendChild(cSum);
-  el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand); el.querySelector('.s-dur').appendChild(cDur);
-  el.querySelector('.s-stat').appendChild(cStat);
-  // kolom yang tidak perlu di slide: No & Site
-  el.querySelectorAll('.s-hub table, .s-band table').forEach(t=>t.querySelectorAll('tr').forEach(tr=>{ [...tr.children].slice(0,3).forEach((c,ix)=>{ if(ix===0||ix===2) c.style.display='none'; }); }));
-  requestAnimationFrame(()=>{ el.querySelectorAll('.s-col').forEach(c=>{ c.style.zoom=1; if(c.scrollHeight>c.clientHeight) c.style.zoom=Math.max(.55,c.clientHeight/c.scrollHeight); }); });
+    <div class="sb">
+      <div class="si"><div class="sih">${svIco('bulb')}<span>Insight</span></div><ul>${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="sa"><div class="sah">${svIco('target')}<span>Action Plan</span></div><div class="sae" contenteditable="true" data-ph="Klik untuk menulis action plan…">${ap}</div></div>
+    </div>
+    <div class="s-foot"><span>Target kehadiran = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
+  el.querySelector('.p-hub .spb').appendChild(cHub); el.querySelector('.p-band .spb').appendChild(cBand);
+  el.querySelector('.p-stat .spb').appendChild(cStat); el.querySelector('.p-dur .spb').appendChild(cDur);
+  el.querySelectorAll('.p-hub table, .p-band table').forEach(t=>t.querySelectorAll('tr').forEach(tr=>{ [...tr.children].slice(0,3).forEach((c,ix)=>{ if(ix===0||ix===2) c.style.display='none'; }); }));
+  const ed = el.querySelector('.sae'); ed.addEventListener('input',()=>{ try{ localStorage.setItem(apKey, ed.innerHTML); }catch(e){} });
+  ed.addEventListener('keydown', e=>e.stopPropagation());
+  requestAnimationFrame(()=>{ el.querySelectorAll('.spb').forEach(c=>{ c.style.zoom=1; const r=(c.clientHeight-2)/c.scrollHeight; if(r<1) c.style.zoom=Math.max(.6,r); }); });
   $('svPage').textContent = sites.length>1 ? `${SITE_LABEL_FULL(site)} · slide ${k+1} dari ${sites.length} · ← → ganti site · Esc keluar` : `${SITE_LABEL_FULL(site)} · Esc keluar`;
   fitSlide();
 }
@@ -1394,6 +1469,7 @@ function renderDur(rows){
     ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>cellv(r,i), st:r=>st(r,i)})),
     {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg,1)}</b>`:r.k==='NODUR'?`<span style="color:var(--muted)">${fmt(r.avg,1)}</span>`:`${fmt(r.avg,1)}${sub(pct(r.avg,totM.avg,0))}`},
   ], data.concat([noDur]), {foot:[tot, avgDur]});
+  SLD.dur = {data, tot, totM, avgDur, noDur};
 }
 
 /* ---- 5 · DAFTAR DRIVER ---- */
