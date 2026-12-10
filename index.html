@@ -178,10 +178,13 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .sv-slide .s-tb th{font-size:11px}
 .sv-slide .s-ch .sd-legend{font-size:13px;margin:0}
 .sv-slide .s-ch .sd-legend span[style*='margin-left']{display:none}
-.sv-slide .s-ch svg{height:185px}
+.sv-slide .s-ch svg{height:200px}
 .sv-slide .s-stat table{font-size:12.5px}.sv-slide .s-stat td,.sv-slide .s-stat th{padding:3px 6px!important}
 .sv-slide .s-stat td.num{font-size:12.5px}.sv-slide .s-stat td.l{white-space:normal;min-width:120px}
 .sv-slide .s-hub table tbody{counter-reset:sno}
+.sv-slide .s-dur td br{display:none}
+.sv-slide .s-dur td .sub,.sv-slide .s-dur td small{display:inline;margin-left:4px}
+.sv-slide .s-dur table{font-size:12px}.sv-slide .s-dur td,.sv-slide .s-dur th{padding:3px 6px!important}
 .sv-slide .s-foot{display:flex;justify-content:space-between;font-size:12.5px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:8px;margin-top:10px}
 .sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
@@ -816,10 +819,10 @@ function showSlide(){
   const keep = {s:$('fSite').value, f:$('fFac').value};
   $('fSite').value = site; $('fFac').value = ''; $('cStatDow').style.width = '700px'; render();
   const hub = SLD.hub, band = SLD.band, st = SLD.stat, TG = CUR.tgt || CONFIG.ATT_TARGET;
-  const cHub = $('tHub').cloneNode(true), cBand = $('tBand').cloneNode(true), cStat = $('tStatDow').cloneNode(true);
+  const cHub = $('tHub').cloneNode(true), cBand = $('tBand').cloneNode(true), cStat = $('tStatDow').cloneNode(true), cDur = $('tDur').cloneNode(true);
   const cChart = $('cStatDow').cloneNode(true), cLg = $('cStatDow').previousElementSibling.cloneNode(true);
   const cSum = $('sum').cloneNode(true); cSum.removeAttribute('id');
-  [cHub,cBand,cStat,cChart].forEach(x=>{ x.removeAttribute('id'); x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); });
+  [cHub,cBand,cStat,cChart,cDur].forEach(x=>{ x.removeAttribute('id'); x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); });
   const P3att = hub.tot.att;
   $('cStatDow').style.width = ''; $('fSite').value = keep.s; $('fFac').value = keep.f; render();
   // pesan utama
@@ -841,12 +844,13 @@ function showSlide(){
     <div class="s-kpi"></div>
     <div class="s-grid">
       <div class="s-col"><div class="s-h">Rekap kehadiran per facility</div><div class="s-tb s-hub"></div>
-        <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div></div>
+        <div class="s-h">Sebaran % kehadiran per orang</div><div class="s-tb s-band"></div>
+        <div class="s-h">Lama kerja per hari (rata-rata driver per hari · % dari yang kerja)</div><div class="s-tb s-dur"></div></div>
       <div class="s-col"><div class="s-h">Status MPP per hari (rata-rata orang per hari)</div><div class="s-ch"></div><div class="s-tb s-stat"></div></div>
     </div>
     <div class="s-foot"><span>* Target = (hari kerja − ${CONFIG.CUTI_TOL} hari cuti) ÷ hari kerja · ${$('updLbl').textContent}</span><span>${sites.length>1?`${k+1} / ${sites.length}`:''}</span></div>`;
   el.querySelector('.s-kpi').appendChild(cSum);
-  el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand);
+  el.querySelector('.s-hub').appendChild(cHub); el.querySelector('.s-band').appendChild(cBand); el.querySelector('.s-dur').appendChild(cDur);
   el.querySelector('.s-ch').append(cLg, cChart);
   el.querySelector('.s-stat').appendChild(cStat);
   // kolom yang tidak perlu di slide: No & Site
