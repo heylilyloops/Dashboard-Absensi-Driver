@@ -115,7 +115,14 @@ def norm_time(v):
 
 
 def alias_cols(df):
+    up = [str(c).strip().upper() for c in df.columns]
+    # tab yang punya ROSTER (rencana) + ROSTER ACTUAL (realisasi): realisasi dipakai, rencana jadi cadangan
+    if "ROSTER ACTUAL" in up or "ROSTER AKTUAL" in up:
+        df.columns = ["ROSTER_PLAN" if u == "ROSTER" else c for u, c in zip(up, df.columns)]
     df.columns = [COL_ALIAS.get(str(c).strip().upper(), str(c).strip()) for c in df.columns]
+    if "ROSTER_PLAN" in df.columns and "ROSTER" in df.columns:
+        r = df["ROSTER"].astype(str).str.strip()
+        df["ROSTER"] = df["ROSTER"].where(~r.isin(["", "nan", "None"]), df["ROSTER_PLAN"])
     return df
 
 
@@ -189,7 +196,7 @@ def fix_layout(df, title):
 
 def norm_jobdesk(v):
     s = str(v).strip().upper()
-    if "ASS" in s:  # 'ASST TO DRIVER', 'ASS DRIVER'
+    if "ASS" in s or "KERNET" in s or "HELPER" in s:  # 'ASST TO DRIVER', 'ASS DRIVER', 'KERNET' (Tamora)
         return "ASST DRIVER"
     if "DRIVER" in s:
         return "DRIVER"
