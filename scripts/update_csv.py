@@ -36,6 +36,15 @@ ROSTER_STATUS = {
     "I": "Ijin 1 Hari (Pribadi)", "IJ": "Ijin 1 Hari (Pribadi)", "IZ": "Ijin 1 Hari (Pribadi)",
     "M": "Mangkir", "MK": "Mangkir", "A": "Mangkir", "ALPA": "Mangkir",
     "LK": "Dinas/Tgs Luar Kota (Perdin)", "DL": "Dinas/Tgs Luar Kota (Perdin)", "DK": "Dinas/Tgs Dalam Kota",
+    "PERDIN": "Dinas/Tgs Luar Kota (Perdin)", "DINAS": "Dinas/Tgs Luar Kota (Perdin)",
+    "CUTI": "Cuti Tahunan", "SAKIT": "Sakit tanpa Surat Dokter", "IZIN": "Ijin 1 Hari (Pribadi)", "IJIN": "Ijin 1 Hari (Pribadi)",
+    "MANGKIR": "Mangkir", "ALPHA": "Mangkir",
+}
+# judul kolom lain yang dipakai tab site tertentu -> judul standar
+COL_ALIAS = {
+    "ROSTER ACTUAL": "ROSTER", "ROSTER AKTUAL": "ROSTER", "KETERANGAN": "DESCRIPTION", "EMP ID": "NIK",
+    "EMP NAME": "NAMA", "JOB TTL NAME": "JOBDESK", "BU": "FACILITY", "DATE": "ABSEN_DATE",
+    "CHECK IN": "TIME ABSEN IN", "CHECK OUT": "TIME ABSEN OUT", "SCHEDULE": "ROSTER PEOPLEPRO",
 }
 # Tab yang datanya lebih lengkap di file sumber site sendiri: dibaca langsung dari sana
 # (Keterangan + status radius). Kalau file sumber tidak bisa dibuka, pakai tab di sheet master.
@@ -103,6 +112,11 @@ def norm_time(v):
             h = 0
         return f"{h:02d}:{mi}:{se}"
     return s
+
+
+def alias_cols(df):
+    df.columns = [COL_ALIAS.get(str(c).strip().upper(), str(c).strip()) for c in df.columns]
+    return df
 
 
 def dedup_cols(df, title):
@@ -266,6 +280,13 @@ def main():
     meta = {"updated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).isoformat(timespec="minutes"), "files": {}}
 
     gc = gspread.authorize(creds)
+    # tab baru site lain (mis. Tamora) ikut otomatis kalau namanya mengandung nama site yang dikenal
+    titles = [w.title for w in book.worksheets()]
+    meta["tabs"] = titles
+    for t in titles:
+        if "tamora" in t.lower() and t not in SHEETS:
+            SHEETS[t] = "RDC_TAMORA.csv" if "RDC_TAMORA.csv" not in SHEETS.values() else f"RDC_TAMORA_{len(SHEETS)}.csv"
+            print(f"  tab baru ditemukan: '{t}' -> {SHEETS[t]}")
     for title, fname in SHEETS.items():
         df = read_source(gc, title) if title in SOURCES else None
         ws = book.worksheet(title)
@@ -273,8 +294,11 @@ def main():
             value_render_option="UNFORMATTED_VALUE",
             date_time_render_option="SERIAL_NUMBER",
         )
-        header = [str(h).strip() for h in rows[0]]
-        master = dedup_cols(pd.DataFrame(rows[1:], columns=header), title)
+        # baris judul = baris pertama (dari 10 teratas) yang punya kolom NIK / Emp ID
+        hi = next((i for i, r in enumerate(rows[:10]) if any(str(x).strip().upper() in ("NIK", "EMP ID") for x in r)), 0)
+        header = [str(h).strip() for h in rows[hi]]
+        meta.setdefault("headers", {})[title] = header
+        master = dedup_cols(alias_cols(pd.DataFrame(rows[hi + 1:], columns=header)), title)
         if df is None:
             df = master
         elif "DESCRIPTION" in master.columns:
