@@ -132,6 +132,8 @@ td.num{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric
 .tile .tgt.ok{color:#fff;background:#15803d}.tile .tgt.no{color:#fff;background:#c81e1e}
 .tile .tgt-n{display:block;font-size:12px;color:var(--ink-2);margin-top:6px}
 .card .desc.foot{margin:14px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.filters .upd{font-size:11.5px;color:var(--muted);align-self:center}
+#fMonth{min-width:150px;font-weight:600}
 .sum-note{display:flex;flex-direction:column;gap:2px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
 .tile.hub .q{font-size:13px;color:var(--ink);font-weight:700}
 .tile.hub.good .v{color:#15803d}.tile.hub.bad .v{color:#c81e1e}.tile.hub.neutral .v{color:#475569}
@@ -231,12 +233,14 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
   <div id="app" class="hidden">
     <!-- FILTERS -->
     <div class="filters">
+      <div class="f"><label>Bulan</label><select id="fMonth"></select></div>
       <div class="f"><label>Dari</label><input type="date" id="fFrom"></div>
       <div class="f"><label>Sampai</label><input type="date" id="fTo"></div>
       <div class="f"><label>Site</label><select id="fSite"></select></div>
       <div class="f"><label>Facility</label><select id="fFac"></select></div>
       <div class="f"><label>Jabatan</label><select id="fJob"></select></div>
       <div class="spacer"></div>
+      <span class="upd" id="updLbl"></span>
       <button class="btn" id="btnReset">Reset</button>
     </div>
     <div class="cover-note" id="coverNote"></div>
@@ -601,13 +605,27 @@ function dowAvg(rows, catFn){
 /* ================= FILTER ================= */
 function opts(sel, vals, allLbl){ sel.innerHTML = `<option value="">${allLbl}</option>` + vals.map(v=>`<option>${v}</option>`).join(''); }
 let minD, maxD;
-function setDefaultDates(){ const f=addDays(maxD,-(CONFIG.DEFAULT_DAYS-1)); $('fFrom').value = f<minD?minD:f; $('fTo').value = maxD; }
+function setDefaultDates(){ const f=addDays(maxD,-(CONFIG.DEFAULT_DAYS-1)); $('fFrom').value = f<minD?minD:f; $('fTo').value = maxD; syncMonth(); }
+// tanggal yang dipilih pas satu bulan penuh -> dropdown bulan ikut menunjuk bulan itu, selain itu "Custom"
+function syncMonth(){ const el=$('fMonth'); if(!el||!el.options.length) return; const f=$('fFrom').value, t=$('fTo').value, m=f.slice(0,7);
+  const last=addDays(addDays(m+'-01',32).slice(0,7)+'-01',-1);
+  const full = (f===m+'-01'||f===minD) && t.slice(0,7)===m && (t===last||t===maxD);
+  el.value = full && [...el.options].some(o=>o.value===m) ? m : ''; }
 function setupFilters(){
   const dates = ROWS.map(r=>r.date).sort(); minD = dates[0]; maxD = dates[dates.length-1];
   setDefaultDates();
   opts($('fSite'), uniq(ROWS.map(r=>r.site)), 'Semua site');
   opts($('fFac'),  uniq(ROWS.map(r=>r.fac)),  'Semua facility');
   opts($('fJob'),  uniq(ROWS.map(r=>r.job)),  'Semua jabatan');
+  // pilihan bulan: isi tanggal Dari–Sampai satu bulan penuh (bulan berjalan sampai data terakhir)
+  const months = uniq(ROWS.map(r=>r.date.slice(0,7))).sort().reverse();
+  $('fMonth').innerHTML = `<option value="">Custom</option>` + months.map(m=>{ const last=addDays(addDays(m+'-01',32).slice(0,7)+'-01',-1);
+    return `<option value="${m}">${MON[+m.slice(5,7)-1]} ${m.slice(0,4)}${last>maxD?` (s/d ${dLbl(maxD)})`:''}</option>`; }).join('');
+  $('fMonth').addEventListener('change',()=>{ const m=$('fMonth').value; if(!m) return;
+    const last=addDays(addDays(m+'-01',32).slice(0,7)+'-01',-1);
+    $('fFrom').value = (m+'-01')<minD?minD:m+'-01'; $('fTo').value = last>maxD?maxD:last; render(); });
+  ['fFrom','fTo'].forEach(id=>$(id).addEventListener('change',syncMonth));
+  syncMonth();
   ['fFrom','fTo','fFac','fJob'].forEach(id=>$(id).addEventListener('change',render));
   $('fSite').addEventListener('change',()=>{
     const s=$('fSite').value; opts($('fFac'), uniq(ROWS.filter(r=>!s||r.site===s).map(r=>r.fac)), 'Semua facility'); render();
@@ -1505,6 +1523,7 @@ function downloadLkCsv(){
 /* ================= LOAD ================= */
 function parseText(txt){ return Papa.parse(txt,{header:true,skipEmptyLines:true}).data; }
 function boot(raw, updLabel){
+  setTimeout(()=>{ const u=$('updLbl'); if(u) u.innerHTML = 'Update: '+String(updLabel||'').replace(/<br>/g,' ').replace(/<\/?b>/g,'').replace('Data diperbarui ',''); },0);
   prepare(raw); buildStreaks(); buildAbsRuns(); buildTrips();
   if(!ROWS.length){ $('state').innerHTML='<b>Data kosong.</b> Cek file CSV di folder data/.'; return; }
   $('state').classList.add('hidden'); $('app').classList.remove('hidden');
