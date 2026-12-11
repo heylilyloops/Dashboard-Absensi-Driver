@@ -1527,7 +1527,7 @@ function renderL12(rows){
     const g = G[r.fac] || (G[r.fac] = {g:r.fac, site:r.site, mpp:new Set(), meas:0, n:0, sum:0, max:0, job:{}, per:{}});
     g.mpp.add(r.nik);
     if(r.dur==null) return; g.meas++;
-    if(r.dur>LIM){ g.n++; g.sum+=r.dur; if(r.dur>g.max) g.max=r.dur; g.job[r.job]=(g.job[r.job]||0)+1; g.per[r.nik]=(g.per[r.nik]||0)+1; }
+    if(r.dur>LIM){ g.n++; g.sum+=r.dur; if(r.dur>g.max) g.max=r.dur; g.job[r.job]=(g.job[r.job]||0)+1; g.per[r.nik]=(g.per[r.nik]||0)+1; (g.nm||(g.nm={}))[r.nik]=r.nama; }
   });
   const totN = Object.values(G).reduce((a,g)=>a+g.n,0);
   const fin = g => { const per=Object.values(g.per); return Object.assign(g, {
@@ -1537,7 +1537,7 @@ function renderL12(rows){
   const data = Object.values(G).map(fin);
   const T = {g:'Total', site:'', mpp:new Set(), meas:0, n:0, sum:0, max:0, job:{}, per:{}, _tot:true};
   data.forEach(g=>{ g.mpp.forEach(x=>T.mpp.add(x)); T.meas+=g.meas; T.n+=g.n; T.sum+=g.sum; T.max=Math.max(T.max,g.max);
-    jobs.forEach(j=>T.job[j]=(T.job[j]||0)+(g.job[j]||0)); Object.entries(g.per).forEach(([k,v])=>T.per[k]=(T.per[k]||0)+v); });
+    jobs.forEach(j=>T.job[j]=(T.job[j]||0)+(g.job[j]||0)); Object.entries(g.per).forEach(([k,v])=>T.per[k]=(T.per[k]||0)+v); T.nm=Object.assign(T.nm||{}, g.nm||{}); });
   fin(T);
   const mx = Math.max(...data.map(g=>g.pct||0), 0.0001);
   const heat = r => r._tot||!r.pct ? '' : `background:rgba(184,64,26,${(0.08+0.55*(r.pct/mx)).toFixed(2)});font-weight:700;${r.pct/mx>0.6?'color:#fff':''}`;
@@ -1555,8 +1555,13 @@ function renderL12(rows){
     {k:'p5', l:`Orang ≥ ${MIN5}x`, f:r=>r.p5?`<b style="color:#c81e1e">${link(r,'p5',fmt(r.p5))}</b>`:'0'},
     {k:'avg', l:'Rata-rata lama kerja (hari &gt; 12 jam)', f:r=>hhmm(r.avg)},
     {k:'max', l:'Terlama', f:r=>r.max?hhmm(r.max):'–'},
+    {k:'top', l:'Paling sering &gt; 12 jam (top 3)', al:'l', v:r=>r.ppl, f:r=>{
+      const top = Object.entries(r.per).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      if(!top.length) return '–';
+      const nm = k => { const n=String((r.nm||{})[k]||k).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).split(' '); return n.slice(0,2).join(' '); };
+      return r._tot ? '' : `<div style="font-size:12px;line-height:1.35">${top.map(([k,v])=>`<div style="white-space:nowrap">${nm(k)} <b>${v}x</b></div>`).join('')}</div>`; }},
   ], data, {key:'n', asc:false, foot:T});
-  $('l12Desc').innerHTML = `Hari &gt; 12 jam = hari kerja dengan absen masuk–pulang lebih dari ${CONFIG.LONG_H} jam (batas lembur 4 jam + 8 jam normal) · % = hari &gt; 12 jam ÷ hari kerja terukur di BU itu (makin merah = makin tinggi) · porsi = andil BU terhadap total hari &gt; 12 jam · klik angka orang untuk melihat namanya di Daftar Driver`;
+  $('l12Desc').innerHTML = `Hari &gt; 12 jam = hari kerja dengan absen masuk–pulang lebih dari ${CONFIG.LONG_H} jam (batas lembur 4 jam + 8 jam normal) · % = hari &gt; 12 jam ÷ hari kerja terukur di BU itu (makin merah = makin tinggi) · porsi = andil BU terhadap total hari &gt; 12 jam · top 3 = orang dengan hari &gt; 12 jam terbanyak di BU itu · klik angka orang untuk melihat semua namanya di Daftar Driver`;
   SLD.l12 = {data, T};
   $('tL12').querySelectorAll('.l12c').forEach(c=>{ c.parentElement.closest('td').onclick=()=>{
     L12_SEL={fac:c.dataset.f, min:c.dataset.k==='p5'?MIN5:1}; TBL.chip='l12'; SORT.tPerson={k:'long12',asc:false}; renderChips(); renderPersonTable();
