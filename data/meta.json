@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T21:44+07:00",
+  "updated_at": "2026-12-11T10:04+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
@@ -98,37 +98,36 @@
   "roster_actual": {
     "RDC Tamora": {
       "actual_values": {
-        "M0018": 898,
-        "O": 201,
+        "M0018": 901,
+        "O": 202,
         "A0014": 88,
-        "M0061": 51,
+        "M0061": 53,
         "M0069": 46,
         "PERDIN": 44,
         "A0006": 28,
-        "": 27,
-        "M0047": 23,
+        "M0047": 24,
         "SAKIT": 19,
-        "CUTI": 14,
+        "": 18,
+        "CUTI": 16,
         "M0053": 2,
         "M0018 07:50 - 15:30": 1
       },
       "actual_empty_plan_values": {
-        "M0018": 24,
+        "M0018": 15,
         "O": 2,
         "PERDIN": 1
       },
       "n_rows": 1442,
-      "n_actual_filled": 1415,
+      "n_actual_filled": 1424,
       "no_desc_no_time": {
         "actual": {
-          "O": 139,
+          "O": 148,
           "PERDIN": 42,
           "SAKIT": 17,
-          "CUTI": 14,
-          "(kosong)": 12,
-          "A0014": 3,
-          "M0018 07:50 - 15:30": 1,
-          "M0018": 1
+          "CUTI": 16,
+          "(kosong)": 10,
+          "A0014": 2,
+          "M0018 07:50 - 15:30": 1
         },
         "sample": [
           [
@@ -218,8 +217,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32241,
-        "kept": 9481,
+        "rows": 32250,
+        "kept": 9491,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -272,8 +271,8 @@
         "date_max": "2026-12-10"
       },
       "AHI JABABEKA": {
-        "rows": 33949,
-        "kept": 10495,
+        "rows": 33953,
+        "kept": 10505,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -378,7 +377,7 @@
       },
       "HCI CIKUPA": {
         "rows": 24318,
-        "kept": 7241,
+        "kept": 7330,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -428,7 +427,7 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "CORP SIDOARJO": {
         "rows": 16509,
@@ -485,7 +484,7 @@
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2305,
+        "kept": 2334,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -534,11 +533,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3211,
+        "kept": 3249,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -587,12 +586,12 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-09"
+        "date_max": "2026-12-10"
       }
     },
     "errors": [],
-    "rows_all": 40792,
-    "rows": 3433
+    "rows_all": 40968,
+    "rows": 3446
   },
   "sources": {
     "RDC Tallo": {
