@@ -434,6 +434,11 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="desc">Isi = rata-rata jumlah orang per hari di tiap rentang jam · hanya hari yang absen masuk & pulangnya lengkap · baris &gt; 12 jam: makin merah = makin banyak</div>
       <div class="tbl-wrap flat"><table id="tDur"></table></div>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Kerja lebih dari 12 jam: dari BU mana &amp; siapa</h3>
+      <div class="tbl-wrap flat"><table id="tL12"></table></div>
+      <div class="desc" id="l12Desc"></div>
+    </div>
 
     <!-- 4 -->
     <div class="sec-title" id="lk"><h2>5 · Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
@@ -881,6 +886,7 @@ function render(){
   renderRoster2(rows);
   renderAbs();
   renderDur(rows);
+  renderL12(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
 }
@@ -1511,6 +1517,52 @@ function renderDur(rows){
   SLD.dur = {data, tot, totM, avgDur, noDur};
 }
 
+/* ---- 4b · KERJA > 12 JAM PER BU ---- */
+let L12_SEL = null;
+function renderL12(rows){
+  const LIM = CONFIG.LONG_H*60, MIN5 = 5;
+  const jobs = uniq(rows.map(r=>r.job));
+  const G = {};
+  rows.forEach(r=>{
+    const g = G[r.fac] || (G[r.fac] = {g:r.fac, site:r.site, mpp:new Set(), meas:0, n:0, sum:0, max:0, job:{}, per:{}});
+    g.mpp.add(r.nik);
+    if(r.dur==null) return; g.meas++;
+    if(r.dur>LIM){ g.n++; g.sum+=r.dur; if(r.dur>g.max) g.max=r.dur; g.job[r.job]=(g.job[r.job]||0)+1; g.per[r.nik]=(g.per[r.nik]||0)+1; }
+  });
+  const totN = Object.values(G).reduce((a,g)=>a+g.n,0);
+  const fin = g => { const per=Object.values(g.per); return Object.assign(g, {
+    mppN: g.mpp.size, pct: g.meas? g.n/g.meas*100 : null, share: totN? g.n/totN*100 : null,
+    ppl: per.length, p5: per.filter(v=>v>=MIN5).length, avg: g.n? g.sum/g.n : null,
+    ...Object.fromEntries(jobs.map(j=>['j_'+j, g.job[j]||0])) }); };
+  const data = Object.values(G).map(fin);
+  const T = {g:'Total', site:'', mpp:new Set(), meas:0, n:0, sum:0, max:0, job:{}, per:{}, _tot:true};
+  data.forEach(g=>{ g.mpp.forEach(x=>T.mpp.add(x)); T.meas+=g.meas; T.n+=g.n; T.sum+=g.sum; T.max=Math.max(T.max,g.max);
+    jobs.forEach(j=>T.job[j]=(T.job[j]||0)+(g.job[j]||0)); Object.entries(g.per).forEach(([k,v])=>T.per[k]=(T.per[k]||0)+v); });
+  fin(T);
+  const mx = Math.max(...data.map(g=>g.pct||0), 0.0001);
+  const heat = r => r._tot||!r.pct ? '' : `background:rgba(184,64,26,${(0.08+0.55*(r.pct/mx)).toFixed(2)});font-weight:700;${r.pct/mx>0.6?'color:#fff':''}`;
+  const jl = j => j.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  const link = (r,k,v) => v && !r._tot ? `<span class="l12c" data-f="${r.g}" data-k="${k}" style="cursor:pointer;text-decoration:underline dotted">${v}</span>` : v;
+  sortTable('tL12', [
+    {k:'g', l:'BU / Facility', al:'l', f:r=>`<b>${r.g}</b>`},
+    ...($('fSite').value ? [] : [{k:'site', l:'Site', al:'l'}]),
+    {k:'meas', l:'Hari kerja terukur'},
+    {k:'n', l:'Hari &gt; 12 jam', f:r=>`<b>${fmt(r.n)}</b>`},
+    {k:'pct', l:'% dari hari kerja', st:heat, f:r=>r.pct==null?'–':fmt(r.pct,1)+'%'},
+    {k:'share', l:'Porsi dari total &gt; 12 jam', f:r=>r.share==null?'–':fmt(r.share,0)+'%'},
+    ...jobs.map(j=>({k:'j_'+j, l:`${jl(j)} (hari)`})),
+    {k:'ppl', l:'Orang yang pernah &gt; 12 jam', f:r=>`${link(r,'any',fmt(r.ppl))}${sub('dari '+fmt(r.mppN)+' orang')}`},
+    {k:'p5', l:`Orang ≥ ${MIN5}x`, f:r=>r.p5?`<b style="color:#c81e1e">${link(r,'p5',fmt(r.p5))}</b>`:'0'},
+    {k:'avg', l:'Rata-rata lama kerja (hari &gt; 12 jam)', f:r=>hhmm(r.avg)},
+    {k:'max', l:'Terlama', f:r=>r.max?hhmm(r.max):'–'},
+  ], data, {key:'n', asc:false, foot:T});
+  $('l12Desc').innerHTML = `Hari &gt; 12 jam = hari kerja dengan absen masuk–pulang lebih dari ${CONFIG.LONG_H} jam (batas lembur 4 jam + 8 jam normal) · % = hari &gt; 12 jam ÷ hari kerja terukur di BU itu (makin merah = makin tinggi) · porsi = andil BU terhadap total hari &gt; 12 jam · klik angka orang untuk melihat namanya di Daftar Driver`;
+  SLD.l12 = {data, T};
+  $('tL12').querySelectorAll('.l12c').forEach(c=>{ c.parentElement.closest('td').onclick=()=>{
+    L12_SEL={fac:c.dataset.f, min:c.dataset.k==='p5'?MIN5:1}; TBL.chip='l12'; SORT.tPerson={k:'long12',asc:false}; renderChips(); renderPersonTable();
+    document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}); }; });
+}
+
 /* ---- 5 · DAFTAR DRIVER ---- */
 let PERSON = [], TBL = {chip:'all'};
 const CHIPS = [
@@ -1520,6 +1572,7 @@ const CHIPS = [
   ['band','Dari tabel sebaran', p=>BAND_SEL && p.att!=null && attBandOf(p.att).k===BAND_SEL.band && (!BAND_SEL.fac||p.fac===BAND_SEL.fac), 'att', true],
   ['att','Kehadiran < target', p=>p.att!=null&&p.att<p.tgt-1e-9, 'att', true],
   ['long','Kerja > 12 jam ≥ 5x', p=>p.long12>=5, 'long12', false],
+  ['l12','Dari tabel > 12 jam', p=>L12_SEL && p.long12>=L12_SEL.min && p.fac===L12_SEL.fac, 'long12', false],
 ];
 // label alasan tidak masuk untuk daftar driver: pakai keterangan asli (mis. "Sakit dengan Surat Dokter", "Cuti Tahunan")
 const AB_ORDER = {ALPA:0, LAINNYA:1, SAKIT:2, IZIN:3, CUTI:4};
@@ -1557,7 +1610,7 @@ function people(rows){
   return Object.values(m).map(p=>({...p, att:p.sched?p.present/p.sched*100:null, tgt:p.sched?p.tgtSum/p.sched:CONFIG.ATT_TARGET, absent:p.sched-p.present, dur:p.durN?p.durSum/p.durN:null, rcP:p.rcCmp?p.rcChg/p.rcCmp*100:null}));
 }
 function renderChips(){
-  $('chips').innerHTML = CHIPS.filter(c=>c[0]!=='band'||BAND_SEL).map(([k,l,f])=>`<button class="chip ${TBL.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(PERSON.filter(f).length)}</span></button>`).join('');
+  $('chips').innerHTML = CHIPS.filter(c=>(c[0]!=='band'||BAND_SEL)&&(c[0]!=='l12'||L12_SEL)).map(([k,l,f])=>`<button class="chip ${TBL.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(PERSON.filter(f).length)}</span></button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ TBL.chip=b.dataset.k; const c=CHIPS.find(c=>c[0]===TBL.chip); SORT.tPerson={k:c[3],asc:c[4]}; renderChips(); renderPersonTable(); });
 }
 const PCOLS = [
@@ -1578,7 +1631,7 @@ function renderPersonTable(){
   const chip = CHIPS.find(c=>c[0]===TBL.chip)||CHIPS[0];
   if(!SORT.tPerson) SORT.tPerson = {k:chip[3], asc:chip[4]};
   const list = PERSON.filter(p=>chip[2](p) && (!q||p.nama.toLowerCase().includes(q)||p.nik.toLowerCase().includes(q)));
-  $('pCount').textContent = `${fmt(list.length)} orang` + (TBL.chip==='band'&&BAND_SEL ? ` · ${BAND_SEL.fac||'semua facility'} · kehadiran ${ATT_BANDS.find(b=>b.k===BAND_SEL.band).l}` : '');
+  $('pCount').textContent = `${fmt(list.length)} orang` + (TBL.chip==='band'&&BAND_SEL ? ` · ${BAND_SEL.fac||'semua facility'} · kehadiran ${ATT_BANDS.find(b=>b.k===BAND_SEL.band).l}` : '') + (TBL.chip==='l12'&&L12_SEL ? ` · ${L12_SEL.fac} · kerja > 12 jam ${L12_SEL.min>1?'≥ '+L12_SEL.min+'x':'minimal 1x'}` : '');
   PERSON._shown = sortTable('tPerson', PCOLS, list, {empty:'Tidak ada driver di kategori ini'});
 }
 function downloadCsv(){
