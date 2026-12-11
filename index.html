@@ -707,6 +707,38 @@ function dowAvg(rows, catFn){
   }));
   return out;
 }
+// pembulatan jumlah orang ke bilangan bulat tanpa merusak total (largest remainder):
+// bagian-bagian dibulatkan sehingga jumlahnya PERSIS = target
+function lrRound(vals, target){
+  const f = vals.map(v=>Math.floor(v+1e-9)); let rem = target - f.reduce((a,b)=>a+b,0);
+  const ord = vals.map((v,i)=>[v-f[i],i]);
+  if(rem>0){ ord.sort((a,b)=>b[0]-a[0]); for(let j=0; rem>0; j=(j+1)%ord.length, rem--) f[ord[j][1]]++; }
+  else if(rem<0){ ord.sort((a,b)=>a[0]-b[0]); for(let j=0; rem<0 && j<ord.length*4; j++){ const i=ord[j%ord.length][1]; if(f[i]>0){ f[i]--; rem++; } } }
+  return f;
+}
+const INT_KEYS = ['d0','d1','d2','d3','d4','d5','d6','avg'];
+// bulatkan baris-baris (objek dengan kolom d0..d6, avg) supaya per kolom jumlahnya = targets[kolom]
+function intRows(objs, targets){
+  INT_KEYS.forEach(k=>{ const t = targets ? targets[k] : Math.round(objs.reduce((a,o)=>a+(o[k]||0),0));
+    lrRound(objs.map(o=>o[k]||0), t).forEach((v,i)=>objs[i][k]=v); });
+}
+// status MPP per hari dalam bilangan bulat — dipakai tabel Status & Lama kerja agar "Masuk kerja" sama persis
+function statusInt(rows){
+  const cat = r => r.present ? 'MASUK' : r.status;
+  const D = dowAvg(rows, cat), zero = DAYS.map(()=>0);
+  const order = [['MASUK','Masuk kerja (termasuk dinas)'],['OFF','OFF (libur terjadwal)'],['CUTI','Cuti'],['SAKIT','Sakit'],['IZIN',ABS_LBL.IZIN],['ALPA','Mangkir'],['LAINNYA','Tidak ada keterangan']];
+  const mk = (k,l,arr) => { const o={k,l,avg:arr.reduce((s,v)=>s+v,0)/7}; DAYS.forEach((d,i)=>o['d'+i]=arr[i]); return o; };
+  const data = order.map(([k,l])=>mk(k,l,D[k]||zero)).filter(o=>o.k==='MASUK'||o.k==='OFF'||o.avg>0);
+  const sumK = (arr,k) => arr.reduce((a,o)=>a+o[k],0);
+  const leaves = data.filter(o=>!['MASUK','OFF'].includes(o.k)), M = data.find(o=>o.k==='MASUK'), O = data.find(o=>o.k==='OFF');
+  // bertingkat: total -> (masuk, off, tidak masuk) -> rincian tidak masuk
+  const notF = {}; INT_KEYS.forEach(k=>notF[k]=sumK(leaves,k));
+  const top = [M, O, notF]; intRows(top, null);
+  intRows(leaves, notF);
+  const notIn = mk('NOT','Tidak masuk (cuti + sakit + izin + mangkir + tanpa ket.)', zero); INT_KEYS.forEach(k=>notIn[k]=notF[k]);
+  const tot = mk('TOT','Total MPP terjadwal', zero); INT_KEYS.forEach(k=>tot[k]=sumK(data,k));
+  return {data, notIn, tot, M};
+}
 
 /* ================= FILTER ================= */
 function opts(sel, vals, allLbl){ sel.innerHTML = `<option value="">${allLbl}</option>` + vals.map(v=>`<option>${v}</option>`).join(''); }
@@ -911,7 +943,7 @@ function showSlide(){
   const ins = [
     `<b>Kehadiran:</b> ${pct(att)} ${ok?`✅ di atas target ${fT(TG)}%`:`❗ di bawah target ${fT(TG)}% (−${fmt(TG-att,2)})`}${below.length?` · facility di bawah target: <b>${below.map(x=>x.g).join(', ')}</b>`:low?` · terendah ${low.g} (${pct(low.att)})`:''}.`,
     `<b>Per orang:</b> ${fmt(band.tot.ok)} dari ${fmt(band.tot.n)} orang (${fmt(band.tot.okP,1)}%) memenuhi target${u90?` · <b>${fmt(u90)} orang di bawah 90%</b>`:''}.`,
-    `<b>Tidak masuk:</b> cuti ${fmt(hub.tot.CUTI)} · sakit ${fmt(hub.tot.SAKIT)} · izin ${fmt(hub.tot.IZIN)} · mangkir ${fmt(hub.tot.ALPA)} · tanpa ket. ${fmt(hub.tot.LAINNYA)} hari; paling banyak hari <b>${DAYS[hiNot]}</b> (${fmt(st.notIn['d'+hiNot],1)} orang/hari)${offMax!=null?`, OFF menumpuk di ${DAYS[offMax]}`:''}.`,
+    `<b>Tidak masuk:</b> cuti ${fmt(hub.tot.CUTI)} · sakit ${fmt(hub.tot.SAKIT)} · izin ${fmt(hub.tot.IZIN)} · mangkir ${fmt(hub.tot.ALPA)} · tanpa ket. ${fmt(hub.tot.LAINNYA)} hari; paling banyak hari <b>${DAYS[hiNot]}</b> (${fmt(st.notIn['d'+hiNot])} orang/hari)${offMax!=null?`, OFF menumpuk di ${DAYS[offMax]}`:''}.`,
     `<b>Jam kerja:</b> rata-rata ${hhmm(du.avgDur.avg)} sehari · kerja &gt; 12 jam paling sering hari <b>${DAYS[hi12]}</b> (${fmt(p12(hi12),0)}% hari kerja).`,
   ];
   // action plan: diketik langsung di slide, tersimpan di browser ini per site & periode
@@ -1159,7 +1191,9 @@ function renderAttDow(rows){
   const mpp = {}; groups.forEach(g=>mpp[g]=new Set(rows.filter(r=>gk(r)===g).map(r=>r.nik)).size);
   const mk = (g, arr, m) => { const o={g, mpp:m, avg:arr.reduce((s,v)=>s+v,0)/7}; DAYS.forEach((d,i)=>o['d'+i]=arr[i]); o._min=Math.min(...arr); o._max=Math.max(...arr); return o; };
   const data = groups.map(g=>mk(g,P[g],mpp[g]));
-  const tot = mk('Total', DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0)), data.reduce((s,o)=>s+o.mpp,0));
+  const MI = statusInt(rows).M, tgt = {}; INT_KEYS.forEach(k=>tgt[k]=MI[k]);
+  intRows(data, tgt); data.forEach(o=>{ const a=DAYS.map((d,i)=>o['d'+i]); o._min=Math.min(...a); o._max=Math.max(...a); });
+  const tot = mk('Total', DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0)), data.reduce((s,o)=>s+o.mpp,0)); tot.avg = data.reduce((s,o)=>s+o.avg,0);
   const shade = (r,i) => { const v=r['d'+i]; if(r._max===r._min) return ''; const t=(v-r._min)/(r._max-r._min); return `background:rgba(42,120,214,${(0.06+0.30*t).toFixed(2)})`; };
   sortTable('tAttDow', [
     {k:'g', l:bySite?'Site':'Facility', al:'l', f:r=>`<b>${r.g}</b>`},
@@ -1169,19 +1203,11 @@ function renderAttDow(rows){
   ], data, {foot:tot});
 }
 function renderStatDow(rows){
-  const cat = r => r.present ? 'MASUK' : r.status;
-  const D = dowAvg(rows, cat);
-  const zero = DAYS.map(()=>0);
-  const order = [['MASUK','Masuk kerja (termasuk dinas)'],['OFF','OFF (libur terjadwal)'],['CUTI','Cuti'],['SAKIT','Sakit'],['IZIN',ABS_LBL.IZIN],['ALPA','Mangkir'],['LAINNYA','Tidak ada keterangan']];
-  const mk = (k,l,arr) => { const o={k,l,avg:arr.reduce((s,v)=>s+v,0)/7}; DAYS.forEach((d,i)=>o['d'+i]=arr[i]); return o; };
-  const data = order.map(([k,l])=>mk(k,l,D[k]||zero)).filter(o=>o.k==='MASUK'||o.k==='OFF'||o.avg>0);
-  const totArr = DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0));
-  const tot = mk('TOT','Total MPP terjadwal',totArr);
-  const notIn = mk('NOT','Tidak masuk (cuti + sakit + izin + mangkir + tanpa ket.)', DAYS.map((d,i)=>data.filter(o=>!['MASUK','OFF'].includes(o.k)).reduce((s,o)=>s+o['d'+i],0)));
+  const {data, notIn, tot} = statusInt(rows);
   sortTable('tStatDow', [
     {k:'l', l:'Status', al:'l', f:r=>r.k==='MASUK'||r.k==='TOT'?`<b>${r.l}</b>`:r.l},
-    ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>r.k==='MASUK'||r.k==='TOT'?`<b>${fmt(r['d'+i],1)}</b>`:fmt(r['d'+i],1)})),
-    {k:'avg', l:'Rata-rata', f:r=>fmt(r.avg,1)},
+    ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>r.k==='MASUK'||r.k==='TOT'?`<b>${fmt(r['d'+i])}</b>`:fmt(r['d'+i])})),
+    {k:'avg', l:'Rata-rata', f:r=>fmt(r.avg)},
   ], data, {foot:[notIn, tot]});
   renderStatChart(data, notIn, tot);
   SLD.stat = {data, notIn, tot};
@@ -1220,9 +1246,9 @@ function renderStatChart(data, notIn, tot){
     xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.style.display='';
     const inV = IN?IN['d'+i]:0, nv = notIn['d'+i], att = inV+nv ? inV/(inV+nv)*100 : null;
     tip.innerHTML = `<b>${DAYS[i]} · rata-rata per hari</b>` + rowsT.map(([k,l,c])=>{ const o=get(k); if(!o||(!o['d'+i]&&k!=='MASUK'&&k!=='OFF')) return '';
-        return `<div class="r"><span>${c?`<i style="background:${c}"></i>`:'&nbsp;&nbsp;&nbsp;'}${l}</span><span>${fmt(o['d'+i],1)}</span></div>`; }).join('')
-      + `<div class="r"><span><i style="background:var(--s-not)"></i>Total tidak masuk</span><span>${fmt(nv,1)}</span></div>`
-      + `<div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Total MPP terjadwal</span><span>${fmt(tot['d'+i],1)}</span></div>`
+        return `<div class="r"><span>${c?`<i style="background:${c}"></i>`:'&nbsp;&nbsp;&nbsp;'}${l}</span><span>${fmt(o['d'+i])}</span></div>`; }).join('')
+      + `<div class="r"><span><i style="background:var(--s-not)"></i>Total tidak masuk</span><span>${fmt(nv)}</span></div>`
+      + `<div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Total MPP terjadwal</span><span>${fmt(tot['d'+i])}</span></div>`
       + `<div class="r"><span>% kehadiran</span><span><b style="display:inline;margin:0">${att==null?'–':fmt(att,1)+'%'}</b></span></div>`;
     tip.style.display='block'; const er = el.getBoundingClientRect(); const px = x(i)*r.width/W;
     let lx = px+14; if(lx+210>er.width) lx = px-224; tip.style.left=lx+'px'; tip.style.top=(ev.clientY-er.top-20)+'px';
@@ -1463,8 +1489,11 @@ function renderDur(rows){
   const data = BANDS.map(b=>mk(b.k,b.l,D[b.k]||zero));
   const meas = DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0));
   const noDur = mk('NODUR','Masuk, jam tidak terukur (perdin, absen tidak lengkap)', D.NODUR||zero); noDur._muted=true;
-  const tot = mk('TOT','Total masuk kerja', DAYS.map((d,i)=>meas[i]+noDur['d'+i]));
-  const totM = mk('MEAS','Terukur', meas);
+  // bulatkan: total masuk = "Masuk kerja" di tabel Status (bilangan bulat yang sama)
+  const MI = statusInt(rows).M, tgt = {}; INT_KEYS.forEach(k=>tgt[k]=MI[k]);
+  intRows(data.concat([noDur]), tgt);
+  const tot = mk('TOT','Total masuk kerja', zero); INT_KEYS.forEach(k=>tot[k]=tgt[k]);
+  const totM = mk('MEAS','Terukur', zero); INT_KEYS.forEach(k=>totM[k]=data.reduce((a,o)=>a+o[k],0));
   // rata-rata lama kerja per hari (menit)
   const sum = DAYS.map(()=>0), cnt = DAYS.map(()=>0);
   dr.forEach(r=>{ const w=dowOf(r.date); sum[w]+=r.dur; cnt[w]++; });
@@ -1473,11 +1502,11 @@ function renderDur(rows){
   const b3 = data.find(o=>o.k==='B3'), mx = Math.max(...DAYS.map((d,i)=>b3['d'+i]), 0.0001);
   const st = (r,i) => r.k==='B3' && r['d'+i]>0 ? `background:rgba(184,64,26,${(0.10+0.55*(r['d'+i]/mx)).toFixed(2)});font-weight:700;${r['d'+i]/mx>0.6?'color:#fff':''}` : '';
   // % rentang jam dihitung dari hari yang terukur
-  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i],1)}</b>` : r.k==='NODUR' ? `<span style="color:var(--muted)">${fmt(r['d'+i],1)}</span>` : `${fmt(r['d'+i],1)}${sub(pct(r['d'+i],totM['d'+i],0))}`;
+  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i])}</b>` : r.k==='NODUR' ? `<span style="color:var(--muted)">${fmt(r['d'+i])}</span>` : `${fmt(r['d'+i])}${sub(pct(r['d'+i],totM['d'+i],0))}`;
   sortTable('tDur', [
     {k:'l', l:'Lama kerja sehari', al:'l', f:r=>r.k==='TOT'||r._dur?`<b>${r.l}</b>`:r.l},
     ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>cellv(r,i), st:r=>st(r,i)})),
-    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg,1)}</b>`:r.k==='NODUR'?`<span style="color:var(--muted)">${fmt(r.avg,1)}</span>`:`${fmt(r.avg,1)}${sub(pct(r.avg,totM.avg,0))}`},
+    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg)}</b>`:r.k==='NODUR'?`<span style="color:var(--muted)">${fmt(r.avg)}</span>`:`${fmt(r.avg)}${sub(pct(r.avg,totM.avg,0))}`},
   ], data.concat([noDur]), {foot:[tot, avgDur]});
   SLD.dur = {data, tot, totM, avgDur, noDur};
 }
