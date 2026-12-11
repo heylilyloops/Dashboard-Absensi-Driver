@@ -439,6 +439,21 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap flat"><table id="tL12"></table></div>
       <div class="desc" id="l12Desc"></div>
     </div>
+    <div class="card" style="margin-top:14px" id="l12pCard">
+      <h3>Daftar nama yang kerja lebih dari 12 jam</h3>
+      <div class="tbl-tools">
+        <div class="chips" id="l12Chips"></div>
+        <select id="l12Fac"></select>
+      </div>
+      <div class="tbl-tools">
+        <input id="l12Q" placeholder="Cari nama atau NIK…">
+        <span class="count" id="l12Count"></span>
+        <div class="spacer"></div>
+        <button class="btn" id="btnL12Csv">Download CSV</button>
+      </div>
+      <div class="tbl-wrap"><table id="tL12p"></table></div>
+      <div class="desc">Satu baris = satu orang · urut dari yang paling sering &gt; 12 jam · tanggal = hari-hari yang lama kerjanya lebih dari 12 jam · ikut filter periode, site, facility &amp; jabatan di atas</div>
+    </div>
 
     <!-- 4 -->
     <div class="sec-title" id="lk"><h2>5 · Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
@@ -777,6 +792,7 @@ function setupFilters(){
     TBL.chip='all'; $('q').value=''; LK.chip='all'; LK.q=''; $('lkQ').value=''; RS.chip='all'; RS.q=''; $('rsQ').value=''; AB.chip='all'; AB.q=''; $('abQ').value=''; render(); };
   $('q').addEventListener('input',renderPersonTable);
   $('btnCsv').onclick = downloadCsv;
+  $('btnL12Csv').onclick = downloadL12Csv; $('l12Q').oninput = renderL12People; $('l12Fac').onchange = e=>{ L12P.fac=e.target.value; renderL12People(); };
   bindSlides();
   $('lkQ').addEventListener('input',()=>{ LK.q=$('lkQ').value; renderLkTable(); });
   $('rsQ').addEventListener('input',()=>{ RS.q=$('rsQ').value; renderRsTable(); });
@@ -887,6 +903,7 @@ function render(){
   renderAbs();
   renderDur(rows);
   renderL12(rows);
+  buildL12People(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
 }
@@ -1561,11 +1578,55 @@ function renderL12(rows){
       const nm = k => { const n=String((r.nm||{})[k]||k).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).split(' '); return n.slice(0,2).join(' '); };
       return r._tot ? '' : `<div style="font-size:12px;line-height:1.35">${top.map(([k,v])=>`<div style="white-space:nowrap">${nm(k)} <b>${v}x</b></div>`).join('')}</div>`; }},
   ], data, {key:'n', asc:false, foot:T});
-  $('l12Desc').innerHTML = `Hari &gt; 12 jam = hari kerja dengan absen masuk–pulang lebih dari ${CONFIG.LONG_H} jam (batas lembur 4 jam + 8 jam normal) · % = hari &gt; 12 jam ÷ hari kerja terukur di BU itu (makin merah = makin tinggi) · porsi = andil BU terhadap total hari &gt; 12 jam · top 3 = orang dengan hari &gt; 12 jam terbanyak di BU itu · klik angka orang untuk melihat semua namanya di Daftar Driver`;
+  $('l12Desc').innerHTML = `Hari &gt; 12 jam = hari kerja dengan absen masuk–pulang lebih dari ${CONFIG.LONG_H} jam (batas lembur 4 jam + 8 jam normal) · % = hari &gt; 12 jam ÷ hari kerja terukur di BU itu (makin merah = makin tinggi) · porsi = andil BU terhadap total hari &gt; 12 jam · top 3 = orang dengan hari &gt; 12 jam terbanyak di BU itu · klik angka orang untuk melihat semua namanya di daftar bawah`;
   SLD.l12 = {data, T};
   $('tL12').querySelectorAll('.l12c').forEach(c=>{ c.parentElement.closest('td').onclick=()=>{
-    L12_SEL={fac:c.dataset.f, min:c.dataset.k==='p5'?MIN5:1}; TBL.chip='l12'; SORT.tPerson={k:'long12',asc:false}; renderChips(); renderPersonTable();
-    document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}); }; });
+    L12P.fac=c.dataset.f; L12P.min=c.dataset.k==='p5'?MIN5:1; renderL12People();
+    $('l12pCard').scrollIntoView({behavior:'smooth',block:'start'}); }; });
+}
+let L12P = {list:[], fac:'', min:1, shown:[]};
+function buildL12People(rows){
+  const LIM = CONFIG.LONG_H*60, m = {};
+  rows.forEach(r=>{ if(r.dur==null) return;
+    const p = m[r.nik] || (m[r.nik] = {nik:r.nik, nama:r.nama, fac:r.fac, site:r.site, job:r.job, meas:0, n:0, sum:0, max:0, maxD:null, dates:[]});
+    p.meas++; if(r.dur>LIM){ p.n++; p.sum+=r.dur; p.dates.push(r.date); if(r.dur>p.max){ p.max=r.dur; p.maxD=r.date; } } });
+  L12P.list = Object.values(m).filter(p=>p.n>0).map(p=>({...p, pct:p.n/p.meas*100, avg:p.sum/p.n, dates:p.dates.sort()}));
+  const facs = uniq(L12P.list.map(p=>p.fac)).sort();
+  if(L12P.fac && !facs.includes(L12P.fac)) L12P.fac='';
+  $('l12Fac').innerHTML = `<option value="">Semua BU</option>` + facs.map(f=>`<option ${f===L12P.fac?'selected':''}>${f}</option>`).join('');
+  renderL12People();
+}
+const datesLbl = ds => { const g={}; ds.forEach(d=>{ const k=d.slice(0,7); (g[k]||(g[k]=[])).push(+d.slice(8,10)); });
+  return Object.entries(g).map(([k,a])=>`${a.join(', ')} ${MON[+k.slice(5,7)-1]}`).join(' · '); };
+function renderL12People(){
+  const MINS = [[1,'Semua (≥ 1x)'],[5,'≥ 5x'],[10,'≥ 10x']];
+  const q = ($('l12Q').value||'').toLowerCase();
+  const base = L12P.list.filter(p=>!L12P.fac||p.fac===L12P.fac);
+  $('l12Chips').innerHTML = MINS.map(([v,l])=>`<button class="chip ${L12P.min===v?'on':''}" data-v="${v}">${l}<span class="c">${fmt(base.filter(p=>p.n>=v).length)}</span></button>`).join('');
+  $('l12Chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ L12P.min=+b.dataset.v; renderL12People(); });
+  $('l12Fac').value = L12P.fac;
+  const list = base.filter(p=>p.n>=L12P.min && (!q || String(p.nama).toLowerCase().includes(q) || String(p.nik).includes(q)));
+  L12P.shown = list;
+  $('l12Count').textContent = `${fmt(list.length)} orang · ${fmt(list.reduce((a,p)=>a+p.n,0))} hari > 12 jam`;
+  const SITE1 = !!$('fSite').value;
+  sortTable('tL12p', [
+    {k:'nama', l:'Nama', al:'l', f:p=>`<b>${p.nama}</b>${sub(p.nik)}`},
+    {k:'fac', l:'BU / Facility', al:'l'},
+    ...(SITE1 ? [] : [{k:'site', l:'Site', al:'l'}]),
+    {k:'job', l:'Jabatan', al:'l'},
+    {k:'meas', l:'Hari kerja terukur'},
+    {k:'n', l:'Hari &gt; 12 jam', f:p=>`<b style="color:${p.n>=10?'#c81e1e':p.n>=5?'#b45309':'inherit'}">${fmt(p.n)}</b>`},
+    {k:'pct', l:'% dari hari kerja', f:p=>fmt(p.pct,0)+'%'},
+    {k:'avg', l:'Rata-rata (hari &gt; 12 jam)', f:p=>hhmm(p.avg)},
+    {k:'max', l:'Terlama', f:p=>`${hhmm(p.max)}${sub(dLbl(p.maxD))}`},
+    {k:'dates', l:'Tanggal &gt; 12 jam', al:'l', v:p=>p.dates[0], f:p=>`<span style="font-size:12px">${datesLbl(p.dates)}</span>`},
+  ], list, {key:'n', asc:false, empty:'Tidak ada orang di kategori ini'});
+}
+function downloadL12Csv(){
+  const head=['NIK','Nama','Facility','Site','Jabatan','Hari kerja terukur','Hari > 12 jam','% dari hari kerja','Rata-rata lama kerja (hari > 12 jam)','Terlama','Tanggal terlama','Tanggal > 12 jam'];
+  const rows=(L12P.shown||[]).map(p=>[p.nik,`"${p.nama}"`,p.fac,p.site,p.job,p.meas,p.n,p.pct.toFixed(1),hhmm(p.avg),hhmm(p.max),p.maxD,`"${p.dates.join(' ')}"`]);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(r=>r.join(','))].join('\n')],{type:'text/csv'}));
+  a.download=`kerja_lebih_12_jam_${$('fFrom').value}_${$('fTo').value}.csv`; a.click();
 }
 
 /* ---- 5 · DAFTAR DRIVER ---- */
