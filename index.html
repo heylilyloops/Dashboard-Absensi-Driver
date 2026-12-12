@@ -439,6 +439,11 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap flat"><table id="tL12"></table></div>
       <div class="desc" id="l12Desc"></div>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Kenapa bisa lebih dari 12 jam? Penyebab per BU</h3>
+      <div class="tbl-wrap flat"><table id="tRC"></table></div>
+      <div class="desc" id="rcDesc"></div>
+    </div>
     <div class="card" style="margin-top:14px" id="l12pCard">
       <h3>Daftar nama yang kerja lebih dari 12 jam</h3>
       <div class="tbl-tools">
@@ -903,6 +908,7 @@ function render(){
   renderAbs();
   renderDur(rows);
   renderL12(rows);
+  renderRC(rows);
   buildL12People(rows);
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
@@ -1584,13 +1590,40 @@ function renderL12(rows){
     L12P.fac=c.dataset.f; L12P.min=c.dataset.k==='p5'?MIN5:1; renderL12People();
     $('l12pCard').scrollIntoView({behavior:'smooth',block:'start'}); }; });
 }
+function renderRC(rows){
+  const el = $('tRC');
+  if(LCX_STATE!=='ok'){ el.innerHTML = `<tbody><tr><td class="l" style="padding:14px;color:var(--muted)">${LCX_STATE==='error'?'Data LC (LC_ALL.csv) belum tersedia.':'Memuat data LC…'}</td></tr></tbody>`; return; }
+  const LIM = CONFIG.LONG_H*60, G = {};
+  rows.forEach(r=>{ if(r.dur==null||r.dur<=LIM) return; const c=rcOf(r);
+    const g = G[r.fac] || (G[r.fac] = {g:r.fac, site:r.site, n:0, ...Object.fromEntries(RC_DEF.map(d=>[d[0],0]))});
+    g.n++; g[c.k]++; });
+  const data = Object.values(G);
+  const T = {g:'Total', site:'', n:0, ...Object.fromEntries(RC_DEF.map(d=>[d[0],0]))};
+  data.forEach(g=>{ T.n+=g.n; RC_DEF.forEach(([k])=>T[k]+=g[k]); });
+  [...data, T].forEach(g=>{ const top = RC_DEF.map(([k])=>k).sort((a,b)=>g[b]-g[a])[0]; g.top = g[top]?top:null; });
+  const heat = (r,k) => { const p = r.n? r[k]/r.n : 0; return r===T||!p ? '' : `background:rgba(184,64,26,${(0.05+0.6*p).toFixed(2)});${p>0.45?'color:#fff;font-weight:700':''}`; };
+  sortTable('tRC', [
+    {k:'g', l:'BU / Facility', al:'l', f:r=>`<b>${r.g}</b>`},
+    ...($('fSite').value ? [] : [{k:'site', l:'Site', al:'l'}]),
+    {k:'n', l:'Hari &gt; 12 jam', f:r=>`<b>${fmt(r.n)}</b>`},
+    ...RC_DEF.map(([k,l,d])=>({k, l:`${l}<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">${d}</div>`, st:r=>heat(r,k),
+      f:r=>r[k]?`${fmt(r[k])}${sub(fmt(r[k]/r.n*100,0)+'%')}`:'0'})),
+    {k:'top', l:'Penyebab utama', al:'l', v:r=>r.top||'', f:r=>r.top?`<b>${RC_LBL[r.top]}</b>`:'–'},
+  ], data, {key:'n', asc:false, foot:T});
+  $('rcDesc').innerHTML = `Tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, dicek berurutan: luar kota → ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
+  SLD.rc = {data, T};
+}
 let L12P = {list:[], fac:'', min:1, shown:[]};
 function buildL12People(rows){
   const LIM = CONFIG.LONG_H*60, m = {};
   rows.forEach(r=>{ if(r.dur==null) return;
     const p = m[r.nik] || (m[r.nik] = {nik:r.nik, nama:r.nama, fac:r.fac, site:r.site, job:r.job, meas:0, n:0, sum:0, max:0, maxD:null, dates:[]});
-    p.meas++; if(r.dur>LIM){ p.n++; p.sum+=r.dur; p.dates.push(r.date); if(r.dur>p.max){ p.max=r.dur; p.maxD=r.date; } } });
-  L12P.list = Object.values(m).filter(p=>p.n>0).map(p=>({...p, pct:p.n/p.meas*100, avg:p.sum/p.n, dates:p.dates.sort()}));
+    p.meas++; if(r.dur>LIM){ p.n++; p.sum+=r.dur; p.dates.push(r.date); (p.days||(p.days=[])).push({r, rc:rcOf(r)}); if(r.dur>p.max){ p.max=r.dur; p.maxD=r.date; } } });
+  L12P.list = Object.values(m).filter(p=>p.n>0).map(p=>{
+    const days = p.days.sort((a,b)=>a.r.date<b.r.date?-1:1), cnt = {};
+    days.forEach(d=>{ if(d.rc) cnt[d.rc.k]=(cnt[d.rc.k]||0)+1; });
+    const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+    return {...p, pct:p.n/p.meas*100, avg:p.sum/p.n, dates:p.dates.sort(), days, rcTop:top, rcKey:top.length?top[0][0]:''}; });
   const facs = uniq(L12P.list.map(p=>p.fac)).sort();
   if(L12P.fac && !facs.includes(L12P.fac)) L12P.fac='';
   $('l12Fac').innerHTML = `<option value="">Semua BU</option>` + facs.map(f=>`<option ${f===L12P.fac?'selected':''}>${f}</option>`).join('');
@@ -1619,12 +1652,33 @@ function renderL12People(){
     {k:'pct', l:'% dari hari kerja', f:p=>fmt(p.pct,0)+'%'},
     {k:'avg', l:'Rata-rata (hari &gt; 12 jam)', f:p=>hhmm(p.avg)},
     {k:'max', l:'Terlama', f:p=>`${hhmm(p.max)}${sub(dLbl(p.maxD))}`},
-    {k:'dates', l:'Tanggal &gt; 12 jam', al:'l', v:p=>p.dates[0], f:p=>`<span style="font-size:12px">${datesLbl(p.dates)}</span>`},
-  ], list, {key:'n', asc:false, empty:'Tidak ada orang di kategori ini'});
+    {k:'rcKey', l:'Penyebab', al:'l', f:p=>LCX_STATE!=='ok'?'<span style="color:var(--muted)">memuat…</span>':p.rcTop.slice(0,2).map(([k,v],i)=>i?`<div class="sub">${RC_LBL[k]} ${v}x</div>`:`<b>${RC_LBL[k]}</b> ${v}x`).join('')},
+    {k:'dates', l:'Tanggal &gt; 12 jam', al:'l', v:p=>p.dates[0], f:p=>`<span style="font-size:12px">${datesLbl(p.dates)}</span><div class="sub" style="color:#2a78d6">▸ klik untuk rincian LC</div>`},
+  ], list, {key:'n', asc:false, empty:'Tidak ada orang di kategori ini', rowAttr:p=>` data-nik="${p.nik}" style="cursor:pointer"`});
+  const byNik = new Map(list.map(p=>[String(p.nik),p]));
+  $('tL12p').querySelectorAll('tbody tr[data-nik]').forEach(tr=>tr.onclick=()=>{
+    const nx = tr.nextElementSibling; if(nx && nx.classList.contains('rcx')){ nx.remove(); return; }
+    const p = byNik.get(tr.dataset.nik); if(!p) return;
+    const d = document.createElement('tr'); d.className='rcx';
+    d.innerHTML = `<td colspan="${tr.cells.length}" style="background:#f6f9fd;padding:10px 14px">${rcDetail(p)}</td>`;
+    tr.after(d); });
+}
+const hm = m => m==null ? '–' : (()=>{ m=((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); })();
+function rcDetail(p){
+  if(LCX_STATE!=='ok') return 'Data LC belum termuat.';
+  const n1 = v => v==null ? '–' : fmt(v,1);
+  const rows = p.days.map(({r,rc})=>{
+    const L = rc && rc.lcs.length ? rc.lcs : [null];
+    return L.map((o,i)=>`<tr>${i===0?`<td rowspan="${L.length}" class="l"><b>${dLbl(r.date)}</b></td><td rowspan="${L.length}">${hm(r.tin)}–${hm(r.tout)}</td><td rowspan="${L.length}"><b>${hhmm(r.dur)}</b></td><td rowspan="${L.length}" class="l"><b style="color:#b8401a">${rc?RC_LBL[rc.k]:'–'}</b></td>`:''}
+      ${o?`<td class="l">${o.lc}</td><td class="l">${o.peng}${o.kat==='NON REGULAR'?' · non reg':''}</td><td class="l">${o.jalur||''}${o.dest&&o.dest.toUpperCase()!==String(o.jalur).toUpperCase()?' · '+o.dest:''}${o.luar?' <b>(luar kota)</b>':''}</td><td class="l">${o.arm}</td><td>${o.dp==null?'–':fmt(o.dp)}</td><td>${o.km==null?'–':fmt(o.km)}</td><td>${o.tat==null?'–':fmt(o.tat,1)+' j'}</td>`:'<td class="l" colspan="7" style="color:var(--muted)">Tidak ada LC atas nama orang ini di tanggal tsb</td>'}
+      ${i===0?`<td rowspan="${L.length}">${rc&&rc.dc!=null&&rc.dc>=0?n1(rc.dc)+' j':'–'}</td>`:''}</tr>`).join('');
+  }).join('');
+  return `<table class="rcd" style="width:100%;font-size:12px"><thead><tr><th class="l">Tanggal</th><th>Masuk–pulang</th><th>Lama kerja</th><th class="l">Penyebab</th><th class="l">LC</th><th class="l">Tipe kirim</th><th class="l">Jalur / tujuan</th><th class="l">Armada</th><th>DP</th><th>Jarak (km)</th><th>TAT</th><th>Di luar trip</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function downloadL12Csv(){
-  const head=['NIK','Nama','Facility','Site','Jabatan','Hari kerja terukur','Hari > 12 jam','% dari hari kerja','Rata-rata lama kerja (hari > 12 jam)','Terlama','Tanggal terlama','Tanggal > 12 jam'];
-  const rows=(L12P.shown||[]).map(p=>[p.nik,`"${p.nama}"`,p.fac,p.site,p.job,p.meas,p.n,p.pct.toFixed(1),hhmm(p.avg),hhmm(p.max),p.maxD,`"${p.dates.join(' ')}"`]);
+  const head=['NIK','Nama','Facility','Site','Jabatan','Tanggal','Masuk','Pulang','Lama kerja','Penyebab','LC','Tipe kirim','Jalur','Tujuan','Armada','DP','Jarak km','TAT jam','Di luar trip jam','Hari > 12 jam (total orang ini)'];
+  const rows=[]; (L12P.shown||[]).forEach(p=>p.days.forEach(({r,rc})=>{ const L = rc&&rc.lcs.length?rc.lcs:[null];
+    L.forEach(o=>rows.push([p.nik,`"${p.nama}"`,p.fac,p.site,p.job,r.date,hm(r.tin),hm(r.tout),hhmm(r.dur),rc?RC_LBL[rc.k]:'',o?o.lc:'',o?`"${o.peng}"`:'',o?`"${o.jalur}"`:'',o?`"${o.dest}"`:'',o?o.arm:'',o&&o.dp!=null?o.dp:'',o&&o.km!=null?o.km:'',o&&o.tat!=null?o.tat:'',rc&&rc.dc!=null&&rc.dc>=0?rc.dc.toFixed(1):'',p.n])); }));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(r=>r.join(','))].join('\n')],{type:'text/csv'}));
   a.download=`kerja_lebih_12_jam_${$('fFrom').value}_${$('fTo').value}.csv`; a.click();
 }
@@ -1902,6 +1956,52 @@ function boot(raw, updLabel){
   $('state').classList.add('hidden'); $('app').classList.remove('hidden');
   $('upd').innerHTML = updLabel;
   setupFilters(); render();
+  loadLcAll();
+}
+/* ---- LC semua pengiriman (dalam & luar kota) untuk root cause kerja > 12 jam — dimuat di belakang ---- */
+let LCX = null, LCX_CTX = null, LCX_STATE = 'idle';
+async function loadLcAll(){
+  if(!LCX_CTX || LCX_STATE!=='idle') return; LCX_STATE='loading';
+  try{
+    const txt = await LCX_CTX.getText(LCX_CTX.base, 'LC_ALL.csv', LCX_CTX.v);
+    const m = new Map();
+    parseText(txt).forEach(r=>{
+      const date = String(r.DATE||'').slice(0,10); if(!date) return;
+      const n = x => x===''||x==null ? null : +x;
+      const o = {lc:String(r.TRANSNO||'').trim(), peng:r.PENGIRIMAN||'', jalur:r.JALUR||'', dest:r.DESTINATION||'', arm:r.ARMADA||'', kat:r.KATEGORI||'',
+        dp:n(r.DP), dok:n(r.DO), cbm:n(r.CBM), tat:n(r.TAT), km:n(r.JARAK), luar:r.SHIP_AREA==='L'};
+      [r.DRIVER_ID, r.CREW1_ID].forEach(id=>{ if(!id) return; const k=nikN(id)+'|'+date; (m.get(k)||m.set(k,[]).get(k)).push(o); });
+    });
+    LCX = m; LCX_STATE='ok';
+  }catch(e){ LCX_STATE='error'; }
+  if(CUR){ renderRC(CUR.rows); buildL12People(CUR.rows); }
+}
+// penyebab hari > 12 jam (urutan prioritas, satu hari = satu penyebab supaya total tally)
+const RC_DEF = [
+  ['TRIP','Trip panjang','TAT LC ≥ 10 jam'],
+  ['MULTI','Multi LC','≥ 2 LC sehari'],
+  ['LUAR','Luar kota','LC luar kota'],
+  ['DC','Lama di DC','≥ 4 jam di luar trip'],
+  ['MIX','Gabungan','trip 8–10 jam + di DC 2–4 jam'],
+  ['NOLC','Tanpa LC','tidak ada LC atas nama orang ini'],
+  ['NOTAT','TAT kosong','TAT di master LC tidak terisi'],
+];
+const RC_LBL = Object.fromEntries(RC_DEF.map(d=>[d[0],d[1]]));
+function rcOf(r){
+  const L = LCX ? (LCX.get(r.nikn+'|'+r.date)||[]) : null;
+  if(!L) return null;
+  const uniqL = [...new Map(L.map(o=>[o.lc,o])).values()];
+  const tat = uniqL.reduce((a,o)=>a+(o.tat||0),0), tatOk = uniqL.every(o=>o.tat!=null);
+  const dc = r.dur/60 - tat;
+  let k;
+  if(!uniqL.length) k='NOLC';
+  else if(uniqL.some(o=>o.luar)) k='LUAR';
+  else if(uniqL.length>=2) k='MULTI';
+  else if(!tatOk) k='NOTAT';
+  else if(tat>=10) k='TRIP';
+  else if(dc>=4) k='DC';
+  else k='MIX';
+  return {k, lcs:uniqL, tat:tatOk&&uniqL.length?tat:null, dc:tatOk&&uniqL.length?dc:null};
 }
 async function load(){
   const getText = async (base, f, v) => { const r = await fetch(base+f+'?v='+v); if(!r.ok) throw new Error(f+' '+r.status); return r.text(); };
@@ -1922,6 +2022,7 @@ async function load(){
     // daftar MPP Variable Income hanya dipakai untuk menentukan site KLS Jakarta
     prepareVI(viTxt ? parseText(viTxt) : null);
     prepareLC(lcTxt ? parseText(lcTxt) : null);
+    LCX_CTX = {base, v, getText};
     boot(raw, meta ? `Data diperbarui<br><b>${new Date(meta.updated_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</b>` : 'Sumber: GitHub CSV');
   }catch(e){
     $('state').innerHTML = `<b>Gagal memuat data dari GitHub.</b><div style="margin-top:6px">${e.message}</div>

@@ -555,10 +555,13 @@ def sync_lc(gc, min_date=""):
         out = pd.concat(frames, ignore_index=True).drop_duplicates(["TRANSNO"])
         info["rows_all"] = len(out)
         # semua LC (dalam & luar kota) untuk analisa root cause kerja > 12 jam -> data/LC_ALL.csv
-        full = out[["SITE", "TAB", "TRANSNO", "DATE", "ARMADA", "TYPE", "PENGIRIMAN", "AREA", "JALUR", "KATEGORI", "DO", "DP", "CBM", "TAT",
+        full = out[["SITE", "TRANSNO", "DATE", "ARMADA", "PENGIRIMAN", "JALUR", "KATEGORI", "DO", "DP", "CBM", "TAT",
                     "DRIVER_ID", "CREW1_ID", "SHIP_AREA", "DESTINATION", "JARAK"]].copy()
-        for c in ["DO", "DP", "CBM", "JARAK"]:
-            full[c] = pd.to_numeric(full[c], errors="coerce").round(2)
+        for c in ["DO", "DP", "CBM", "JARAK", "TAT"]:
+            full[c] = pd.to_numeric(full[c], errors="coerce").round(1)
+        full.loc[~full["TAT"].between(0.1, 48), "TAT"] = None        # TAT (jam) tidak wajar -> kosong
+        full.loc[~full["JARAK"].between(1, 3000), "JARAK"] = None    # jarak (km) tidak wajar -> kosong
+        full["SHIP_AREA"] = full["SHIP_AREA"].astype(str).str.upper().str.replace("DALAM KOTA", "D").str.replace("LUAR KOTA", "L")
         full.to_csv("data/LC_ALL.csv", index=False)
         info["rows_full"] = len(full)
         print(f"OK LC_ALL.csv: {len(full)} baris")
