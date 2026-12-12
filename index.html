@@ -1616,7 +1616,7 @@ function renderRC(rows){
       f:r=>r[k]?`${fmt(r[k])}${sub(fmt(r[k]/r.n*100,0)+'%')}`:'0'})),
     {k:'top', l:'Penyebab utama', al:'l', v:r=>r.top||'', f:r=>r.top?`<b>${RC_LBL[r.top]}</b>`:'–'},
   ], data, {key:'n', asc:false, foot:T});
-  $('rcDesc').innerHTML = `Tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, dicek berurutan: luar kota → ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
+  $('rcDesc').innerHTML = `Tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, ramp handling yang tidak bawa LC dipisah sendiri (memang bukan tugas kirim, bukan masalah data) · dicek berurutan: luar kota → ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
   SLD.rc = {data, T};
 }
 function renderPat(rows){
@@ -1707,7 +1707,7 @@ function rcDetail(p){
   const rows = p.days.map(({r,rc})=>{
     const L = rc && rc.lcs.length ? rc.lcs : [null];
     return L.map((o,i)=>`<tr>${i===0?`<td rowspan="${L.length}" class="l"><b>${dLbl(r.date)}</b></td><td rowspan="${L.length}">${hm(r.tin)}–${hm(r.tout)}</td><td rowspan="${L.length}"><b>${hhmm(r.dur)}</b></td><td rowspan="${L.length}" class="l"><b style="color:#b8401a">${rc?RC_LBL[rc.k]:'–'}</b>${sub(patOf(r)||'')}</td>`:''}
-      ${o?`<td class="l">${o.lc}</td><td class="l">${o.peng}${o.kat==='NON REGULAR'?' · non reg':''}</td><td class="l">${o.jalur||''}${o.dest&&o.dest.toUpperCase()!==String(o.jalur).toUpperCase()?' · '+o.dest:''}${o.luar?' <b>(luar kota)</b>':''}</td><td class="l">${o.arm}</td><td>${o.dp==null?'–':fmt(o.dp)}</td><td>${o.km==null?'–':fmt(o.km)}</td><td>${o.tat==null?'–':fmt(o.tat,1)+' j'}</td>`:'<td class="l" colspan="7" style="color:var(--muted)">Tidak ada LC atas nama orang ini di tanggal tsb</td>'}
+      ${o?`<td class="l">${o.lc}</td><td class="l">${o.peng}${o.kat==='NON REGULAR'?' · non reg':''}</td><td class="l">${o.jalur||''}${o.dest&&o.dest.toUpperCase()!==String(o.jalur).toUpperCase()?' · '+o.dest:''}${o.luar?' <b>(luar kota)</b>':''}</td><td class="l">${o.arm}</td><td>${o.dp==null?'–':fmt(o.dp)}</td><td>${o.km==null?'–':fmt(o.km)}</td><td>${o.tat==null?'–':fmt(o.tat,1)+' j'}</td>`:`<td class="l" colspan="7" style="color:var(--muted)">${isRamp(r)?'Ramp handling: tugas di DC, tidak bawa LC':'Tidak ada LC atas nama orang ini di tanggal tsb'}</td>`}
       ${i===0?`<td rowspan="${L.length}">${rc&&rc.dc!=null&&rc.dc>=0?n1(rc.dc)+' j':'–'}</td>`:''}</tr>`).join('');
   }).join('');
   return `<table class="rcd" style="width:100%;font-size:12px"><thead><tr><th class="l">Tanggal</th><th>Masuk–pulang</th><th>Lama kerja</th><th class="l">Penyebab</th><th class="l">LC</th><th class="l">Tipe kirim</th><th class="l">Jalur / tujuan</th><th class="l">Armada</th><th>DP</th><th>Jarak (km)</th><th>TAT</th><th>Di luar trip</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -2020,15 +2020,17 @@ const RC_DEF = [
   ['LUAR','Luar kota','LC luar kota'],
   ['DC','Lama di DC','≥ 4 jam di luar trip'],
   ['MIX','Gabungan','trip 8–10 jam + di DC 2–4 jam'],
-  ['NOLC','Tanpa LC','tidak ada LC atas nama orang ini'],
+  ['NOLC','Tanpa LC','driver/asst tanpa LC atas namanya'],
+  ['RAMP','Ramp handling','tugas di DC, memang tanpa LC'],
   ['NOTAT','TAT kosong','TAT di master LC tidak terisi'],
 ];
 const RC_LBL = Object.fromEntries(RC_DEF.map(d=>[d[0],d[1]]));
+const isRamp = r => /RAMP/i.test(String(r.job||''));
 // pola kiriman sehari: gabungan Type Delivery + jumlah LC, mis. "HUB + Store (2 LC)"
 function patOf(r){
   const L = LCX ? (LCX.get(r.nikn+'|'+r.date)||[]) : null; if(!L) return null;
   const U = [...new Map(L.map(o=>[o.lc,o])).values()];
-  if(!U.length) return 'Tanpa LC';
+  if(!U.length) return isRamp(r) ? 'Ramp handling (tugas di DC)' : 'Tanpa LC';
   const t = uniq(U.map(o=>String(o.peng||'?').replace(/\/.*$/,'').trim()||'?')).sort().join(' + ');
   return U.length>=2 ? `${t} (${U.length} LC)` : t;
 }
@@ -2039,7 +2041,7 @@ function rcOf(r){
   const tat = uniqL.reduce((a,o)=>a+(o.tat||0),0), tatOk = uniqL.every(o=>o.tat!=null);
   const dc = r.dur/60 - tat;
   let k;
-  if(!uniqL.length) k='NOLC';
+  if(!uniqL.length) k = isRamp(r) ? 'RAMP' : 'NOLC';
   else if(uniqL.some(o=>o.luar)) k='LUAR';
   else if(uniqL.length>=2) k='MULTI';
   else if(!tatOk) k='NOTAT';
