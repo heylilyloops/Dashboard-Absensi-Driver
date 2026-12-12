@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-12T10:29+07:00",
+  "updated_at": "2026-12-12T20:02+07:00",
   "files": {
     "NDC_JABABEKA.csv": 38274,
     "NDC_CIKUPA.csv": 15786,
-    "NDC_SIDOARJO.csv": 11617,
+    "NDC_SIDOARJO.csv": 11725,
     "RDC_TALLO.csv": 2924,
     "RDC_TAMORA.csv": 1442
   },
@@ -217,8 +217,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32351,
-        "kept": 9592,
+        "rows": 32441,
+        "kept": 9679,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -268,11 +268,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-11"
+        "date_max": "2026-12-12"
       },
       "AHI JABABEKA": {
-        "rows": 34072,
-        "kept": 10623,
+        "rows": 34169,
+        "kept": 10718,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -324,11 +324,11 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-11"
+        "date_max": "2026-12-12"
       },
       "KLS JABABEKA": {
-        "rows": 10148,
-        "kept": 3294,
+        "rows": 10165,
+        "kept": 3311,
         "missing_cols": [
           "OLF"
         ],
@@ -373,7 +373,7 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-11"
+        "date_max": "2026-12-12"
       },
       "HCI CIKUPA": {
         "rows": 24317,
@@ -430,8 +430,8 @@
         "date_max": "2026-12-11"
       },
       "CORP SIDOARJO": {
-        "rows": 16563,
-        "kept": 4891,
+        "rows": 16605,
+        "kept": 4932,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -480,7 +480,7 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-11"
+        "date_max": "2026-12-12"
       },
       "CORP TALLO": {
         "rows": 18062,
@@ -590,9 +590,9 @@
       }
     },
     "errors": [],
-    "rows_all": 41435,
-    "rows_full": 41435,
-    "rows": 3487
+    "rows_all": 41675,
+    "rows_full": 41675,
+    "rows": 3508
   },
   "sources": {
     "RDC Tallo": {
