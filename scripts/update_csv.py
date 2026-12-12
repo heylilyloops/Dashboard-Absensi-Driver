@@ -554,6 +554,14 @@ def sync_lc(gc, min_date=""):
     if frames:
         out = pd.concat(frames, ignore_index=True).drop_duplicates(["TRANSNO"])
         info["rows_all"] = len(out)
+        # semua LC (dalam & luar kota) untuk analisa root cause kerja > 12 jam -> data/LC_ALL.csv
+        full = out[["SITE", "TAB", "TRANSNO", "DATE", "ARMADA", "TYPE", "PENGIRIMAN", "AREA", "JALUR", "KATEGORI", "DO", "DP", "CBM", "TAT",
+                    "DRIVER_ID", "CREW1_ID", "SHIP_AREA", "DESTINATION", "JARAK"]].copy()
+        for c in ["DO", "DP", "CBM", "JARAK"]:
+            full[c] = pd.to_numeric(full[c], errors="coerce").round(2)
+        full.to_csv("data/LC_ALL.csv", index=False)
+        info["rows_full"] = len(full)
+        print(f"OK LC_ALL.csv: {len(full)} baris")
         # dashboard hanya memakai LC luar kota -> simpan yang luar kota & kolom yang dipakai saja (file kecil, dashboard cepat)
         out = out[out["SHIP_AREA"].astype(str).str.contains("luar kota", case=False, na=False)]
         out = out[["SITE", "TRANSNO", "DATE", "NOPOL", "ARMADA", "DESTINATION", "SHIP_AREA", "DRIVER_ID", "CREW1_ID"]]
