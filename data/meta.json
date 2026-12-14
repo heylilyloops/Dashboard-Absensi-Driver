@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-13T17:55+07:00",
+  "updated_at": "2026-12-14T10:30+07:00",
   "files": {
-    "NDC_JABABEKA.csv": 38274,
-    "NDC_CIKUPA.csv": 15786,
+    "NDC_JABABEKA.csv": 40229,
+    "NDC_CIKUPA.csv": 16691,
     "NDC_SIDOARJO.csv": 11833,
     "RDC_TALLO.csv": 2924,
     "RDC_TAMORA.csv": 1442
@@ -217,8 +217,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32445,
-        "kept": 9684,
+        "rows": 32520,
+        "kept": 9759,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -268,11 +268,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       },
       "AHI JABABEKA": {
-        "rows": 34174,
-        "kept": 10723,
+        "rows": 34208,
+        "kept": 10757,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -324,7 +324,7 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       },
       "KLS JABABEKA": {
         "rows": 10165,
@@ -377,7 +377,7 @@
       },
       "HCI CIKUPA": {
         "rows": 24316,
-        "kept": 7493,
+        "kept": 7561,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -427,11 +427,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       },
       "CORP SIDOARJO": {
-        "rows": 16605,
-        "kept": 4932,
+        "rows": 16637,
+        "kept": 4964,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -480,11 +480,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2385,
+        "kept": 2408,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -533,11 +533,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3313,
+        "kept": 3330,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -586,13 +586,13 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-12"
+        "date_max": "2026-12-13"
       }
     },
     "errors": [],
-    "rows_all": 41814,
-    "rows_full": 41814,
-    "rows": 3513
+    "rows_all": 42063,
+    "rows_full": 42063,
+    "rows": 3535
   },
   "sources": {
     "RDC Tallo": {
