@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-14T13:57+07:00",
+  "updated_at": "2026-12-14T15:27+07:00",
   "files": {
     "NDC_JABABEKA.csv": 40229,
     "NDC_CIKUPA.csv": 16691,
-    "NDC_SIDOARJO.csv": 11941,
+    "NDC_SIDOARJO.csv": 11179,
     "RDC_TALLO.csv": 2924,
     "RDC_TAMORA.csv": 1442
   },
@@ -60,7 +60,8 @@
       "TIME ABSEN OUT",
       "ABSEN IN",
       "ABSEN OUT",
-      "DESCRIPTION"
+      "DESCRIPTION",
+      "Month"
     ],
     "RDC Tallo": [
       "NIK",
