@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-16T00:44+07:00",
+  "updated_at": "2026-12-16T17:38+07:00",
   "files": {
     "NDC_JABABEKA.csv": 40229,
     "NDC_CIKUPA.csv": 16691,
-    "NDC_SIDOARJO.csv": 11178,
+    "NDC_SIDOARJO.csv": 11502,
     "RDC_TALLO.csv": 2924,
     "RDC_TAMORA.csv": 1442
   },
@@ -218,8 +218,8 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 32727,
-        "kept": 9964,
+        "rows": 32731,
+        "kept": 9966,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -272,7 +272,7 @@
         "date_max": "2026-12-15"
       },
       "AHI JABABEKA": {
-        "rows": 34445,
+        "rows": 34447,
         "kept": 10991,
         "missing_cols": [],
         "header_row": 1,
@@ -377,8 +377,8 @@
         "date_max": "2026-12-15"
       },
       "HCI CIKUPA": {
-        "rows": 24316,
-        "kept": 7652,
+        "rows": 24314,
+        "kept": 7740,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -428,11 +428,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-14"
+        "date_max": "2026-12-15"
       },
       "CORP SIDOARJO": {
         "rows": 16755,
-        "kept": 5081,
+        "kept": 5082,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -485,7 +485,7 @@
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2440,
+        "kept": 2470,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -534,11 +534,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-14"
+        "date_max": "2026-12-15"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3367,
+        "kept": 3408,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -587,13 +587,13 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-14"
+        "date_max": "2026-12-15"
       }
     },
     "errors": [],
-    "rows_all": 42860,
-    "rows_full": 42860,
-    "rows": 3581
+    "rows_all": 43021,
+    "rows_full": 43021,
+    "rows": 3584
   },
   "sources": {
     "RDC Tallo": {
