@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-18T10:19+07:00",
+  "updated_at": "2026-12-18T10:55+07:00",
   "files": {
     "NDC_JABABEKA.csv": 42189,
     "NDC_CIKUPA.csv": 17596,
     "NDC_SIDOARJO.csv": 11610,
-    "RDC_TALLO.csv": 2924,
+    "RDC_TALLO.csv": 3764,
     "RDC_TAMORA.csv": 1442
   },
   "tabs": [
@@ -601,9 +601,9 @@
       "tab": "Data Kehadiran_RDC Makassar",
       "leave_approved": 93,
       "leave_filled": 0,
-      "rows": 2976,
-      "with_keterangan": 168,
-      "master_desc": 168,
+      "rows": 3816,
+      "with_keterangan": 185,
+      "master_desc": 185,
       "master_filled": 0,
       "master_conflict": 0
     }
