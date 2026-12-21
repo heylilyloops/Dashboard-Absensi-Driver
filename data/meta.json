@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T09:30+07:00",
+  "updated_at": "2026-12-21T10:15+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
@@ -377,8 +377,8 @@
         "date_max": "2026-12-19"
       },
       "HCI CIKUPA": {
-        "rows": 24297,
-        "kept": 8135,
+        "rows": 24296,
+        "kept": 8136,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -591,8 +591,8 @@
       }
     },
     "errors": [],
-    "rows_all": 45046,
-    "rows_full": 45046,
+    "rows_all": 45047,
+    "rows_full": 45047,
     "rows": 3736
   },
   "sources": {
