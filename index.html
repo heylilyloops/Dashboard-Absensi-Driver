@@ -1620,7 +1620,7 @@ function renderRC(rows){
       f:r=>r[k]?`${fmt(r[k])}${sub(fmt(r[k]/r.n*100,0)+'%')}`:'0'})),
     {k:'top', l:'Penyebab utama', al:'l', v:r=>r.top||'', f:r=>r.top?`<b>${RC_LBL[r.top]}</b>`:'–'},
   ], data, {key:'n', asc:false, foot:T});
-  $('rcDesc').innerHTML = `Hari luar kota (perdin / bawa LC luar kota) tidak dihitung · tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → lama kerja − TAT ≥ 4 jam (<b>di luar TAT</b>: selisih jam absen driver dengan TAT, belum diverifikasi dengan jam check out/in armada, jadi belum tentu waktu di DC) → selain itu gabungan keduanya · <b>kalau jam check out &amp; check in armada sudah diisi di MASTER LC</b>, TAT diganti jam aktual: armada di jalan ≥ 10 jam = trip panjang; absen masuk → armada keluar ≥ 3 jam = lama sebelum berangkat; armada kembali → absen pulang ≥ 3 jam = lama setelah kembali · TAT = angka kolom TAT di MASTER LC (tanpa jam mulai/selesai) · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
+  $('rcDesc').innerHTML = `Hari luar kota (perdin / bawa LC luar kota) tidak dihitung · tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: ≥ 2 ritase (LC) sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → lama kerja − TAT ≥ 4 jam (<b>di luar TAT</b>: selisih jam absen driver dengan TAT, belum diverifikasi dengan jam check out/in armada, jadi belum tentu waktu di DC) → selain itu gabungan keduanya · <b>kalau jam check out &amp; check in armada sudah diisi di MASTER LC</b>, TAT diganti jam aktual: armada di jalan ≥ 10 jam = trip panjang; absen masuk → armada keluar ≥ 3 jam = lama sebelum berangkat; armada kembali → absen pulang ≥ 3 jam = lama setelah kembali · TAT = angka kolom TAT di MASTER LC (tanpa jam mulai/selesai) · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
   SLD.rc = {data, T};
 }
 function renderPat(rows){
@@ -1642,14 +1642,14 @@ function renderPat(rows){
   sortTable('tPat', [
     {k:'fac', l:'BU / Facility', al:'l', v:r=>r.ord, f:r=>`<b>${r.fac}</b>`},
     ...($('fSite').value ? [] : [{k:'site', l:'Site', al:'l'}]),
-    {k:'pat', l:'Pola kiriman (type delivery · jumlah LC sehari)', al:'l', f:r=>/\(\d+ LC\)/.test(r.pat)?`<b>${r.pat}</b>`:r.pat},
+    {k:'pat', l:'Pola kiriman (type delivery · jumlah ritase sehari)', al:'l', f:r=>/\(\d+ ritase\)/.test(r.pat)?`<b>${r.pat}</b>`:r.pat},
     {k:'n', l:'Hari kerja'},
     {k:'long', l:'Hari &gt; 12 jam', f:r=>`<b>${fmt(r.long)}</b>`},
     {k:'rate', l:'Risiko<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">% hari jadi &gt; 12 jam</div>', st:heat, f:r=>r.rate==null?'–':fmt(r.rate,0)+'%'},
     {k:'share', l:'Porsi dari &gt; 12 jam BU', f:r=>fmt(r.share,0)+'%'},
     {k:'top', l:'Penyebab utama', al:'l', f:r=>r.top?RC_LBL[r.top]:''},
   ], data, {foot:T});
-  $('patDesc').innerHTML = `Pola = jenis kiriman (Type Delivery di MASTER LC) yang dibawa orang itu dalam sehari + jumlah LC-nya · <b>risiko</b> = dari semua hari dengan pola itu, berapa % yang lama kerjanya &gt; 12 jam (rata-rata semua ${fmt(avgRate,0)}%; makin merah = makin pasti lewat 12 jam) · <b>porsi</b> = andil pola itu terhadap hari &gt; 12 jam di BU tsb · porsi besar tapi risiko biasa = kirimannya memang banyak; risiko tinggi = pola yang perlu diubah · urut per BU (BU dengan hari &gt; 12 jam terbanyak di atas), lalu pola dengan hari &gt; 12 jam terbanyak`;
+  $('patDesc').innerHTML = `Pola = jenis kiriman (Type Delivery di MASTER LC) yang dibawa orang itu dalam sehari + jumlah ritase-nya · <b>risiko</b> = dari semua hari dengan pola itu, berapa % yang lama kerjanya &gt; 12 jam (rata-rata semua ${fmt(avgRate,0)}%; makin merah = makin pasti lewat 12 jam) · <b>porsi</b> = andil pola itu terhadap hari &gt; 12 jam di BU tsb · porsi besar tapi risiko biasa = kirimannya memang banyak; risiko tinggi = pola yang perlu diubah · urut per BU (BU dengan hari &gt; 12 jam terbanyak di atas), lalu pola dengan hari &gt; 12 jam terbanyak`;
 }
 let L12P = {list:[], fac:'', min:1, shown:[]};
 function buildL12People(rows){
@@ -2022,7 +2022,7 @@ async function loadLcAll(){
 // penyebab hari > 12 jam (urutan prioritas, satu hari = satu penyebab supaya total tally)
 const RC_DEF = [
   ['TRIP','Trip panjang','armada di jalan / TAT ≥ 10 jam'],
-  ['MULTI','Multi LC','≥ 2 LC sehari'],
+  ['MULTI','Ritase','≥ 2 ritase (LC) sehari'],
   ['PRE','Lama sebelum berangkat','absen masuk → armada keluar DC ≥ 3 jam (jam armada aktual)'],
   ['POST','Lama setelah kembali','armada kembali DC → absen pulang ≥ 3 jam (jam armada aktual)'],
   ['DC','Di luar TAT','absen − TAT ≥ 4 jam (jam armada belum diisi)'],
@@ -2043,7 +2043,7 @@ function patOf(r){
   if(!U.length){ const c = rcOf(r);
     return {RAMP:'Ramp handling (tugas di DC)', PERB:'Perbantuan (roster PL)', PREV:'Lanjutan trip kemarin (LC H-1)', NEXT:'Persiapan kirim besok (LC H+1)'}[c.k] || 'Tanpa LC'; }
   const t = uniq(U.map(o=>String(o.peng||'?').replace(/\/.*$/,'').trim()||'?')).sort().join(' + ');
-  return U.length>=2 ? `${t} (${U.length} LC)` : t;
+  return U.length>=2 ? `${t} (${U.length} ritase)` : t;
 }
 function rcOf(r){
   const L = LCX ? (LCX.get(r.nikn+'|'+r.date)||[]) : null;
