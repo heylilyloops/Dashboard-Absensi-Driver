@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-21T10:15+07:00",
+  "updated_at": "2026-12-22T08:52+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
     "NDC_SIDOARJO.csv": 12042,
-    "RDC_TALLO.csv": 3764,
-    "RDC_TAMORA.csv": 1442
+    "RDC_TALLO.csv": 3911,
+    "RDC_TAMORA.csv": 2522
   },
   "tabs": [
     "NDC Jababeka",
@@ -99,6 +99,7 @@
   "roster_actual": {
     "RDC Tamora": {
       "actual_values": {
+        "": 1098,
         "M0018": 901,
         "O": 202,
         "A0014": 88,
@@ -108,25 +109,31 @@
         "A0006": 28,
         "M0047": 24,
         "SAKIT": 19,
-        "": 18,
         "CUTI": 16,
         "M0053": 2,
         "M0018 07:50 - 15:30": 1
       },
       "actual_empty_plan_values": {
-        "M0018": 15,
-        "O": 2,
-        "PERDIN": 1
+        "M0018": 841,
+        "O": 162,
+        "A0014": 61,
+        "SD": 13,
+        "M0069": 8,
+        "M0053": 5,
+        "AL": 3,
+        "A0006": 2,
+        "PERDIN": 1,
+        "A0018": 1
       },
-      "n_rows": 1442,
+      "n_rows": 2522,
       "n_actual_filled": 1424,
       "no_desc_no_time": {
         "actual": {
           "O": 148,
           "PERDIN": 42,
+          "(kosong)": 30,
           "SAKIT": 17,
           "CUTI": 16,
-          "(kosong)": 10,
           "A0014": 2,
           "M0018 07:50 - 15:30": 1
         },
@@ -212,14 +219,14 @@
     "update_label": "11 Des 2026",
     "ot_until": "2026-11-30",
     "insentif_until": "2026-12-09",
-    "rows": 19525
+    "rows": 19526
   },
   "lc": {
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 33206,
-        "kept": 10438,
+        "rows": 33310,
+        "kept": 10541,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -269,11 +276,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       },
       "AHI JABABEKA": {
-        "rows": 34912,
-        "kept": 11447,
+        "rows": 35060,
+        "kept": 11594,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -325,11 +332,11 @@
           "LC TYPE"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       },
       "KLS JABABEKA": {
-        "rows": 10406,
-        "kept": 3552,
+        "rows": 10450,
+        "kept": 3596,
         "missing_cols": [
           "OLF"
         ],
@@ -374,11 +381,11 @@
           "Sizing Armada"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-19"
+        "date_max": "2026-12-21"
       },
       "HCI CIKUPA": {
-        "rows": 24296,
-        "kept": 8136,
+        "rows": 24286,
+        "kept": 8225,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -428,11 +435,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       },
       "CORP SIDOARJO": {
-        "rows": 16992,
-        "kept": 5317,
+        "rows": 17050,
+        "kept": 5375,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -481,11 +488,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2609,
+        "kept": 2644,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -534,11 +541,11 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3581,
+        "kept": 3620,
         "missing_cols": [],
         "header_row": 1,
         "header": [
@@ -587,13 +594,13 @@
           "SLA Check In"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-20"
+        "date_max": "2026-12-21"
       }
     },
     "errors": [],
-    "rows_all": 45047,
-    "rows_full": 45047,
-    "rows": 3736
+    "rows_all": 45562,
+    "rows_full": 45562,
+    "rows": 3765
   },
   "sources": {
     "RDC Tallo": {
@@ -601,9 +608,9 @@
       "tab": "Data Kehadiran_RDC Makassar",
       "leave_approved": 93,
       "leave_filled": 0,
-      "rows": 3816,
-      "with_keterangan": 185,
-      "master_desc": 185,
+      "rows": 3963,
+      "with_keterangan": 189,
+      "master_desc": 189,
       "master_filled": 0,
       "master_conflict": 0
     }
