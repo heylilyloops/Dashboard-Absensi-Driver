@@ -1620,7 +1620,7 @@ function renderRC(rows){
       f:r=>r[k]?`${fmt(r[k])}${sub(fmt(r[k]/r.n*100,0)+'%')}`:'0'})),
     {k:'top', l:'Penyebab utama', al:'l', v:r=>r.top||'', f:r=>r.top?`<b>${RC_LBL[r.top]}</b>`:'–'},
   ], data, {key:'n', asc:false, foot:T});
-  $('rcDesc').innerHTML = `Hari luar kota (perdin / bawa LC luar kota) tidak dihitung · tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
+  $('rcDesc').innerHTML = `Hari luar kota (perdin / bawa LC luar kota) tidak dihitung · tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → lama kerja − TAT ≥ 4 jam (<b>di luar TAT</b>: selisih jam absen driver dengan TAT, belum diverifikasi dengan jam check out/in armada, jadi belum tentu waktu di DC) → selain itu gabungan keduanya · TAT = angka kolom TAT di MASTER LC (tanpa jam mulai/selesai) · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
   SLD.rc = {data, T};
 }
 function renderPat(rows){
@@ -1714,10 +1714,10 @@ function rcDetail(p){
       ${o?`<td class="l">${o.lc}${rc&&rc.adj?`<div class="sub">LC tgl ${dLbl(addDays(r.date,rc.adj))}</div>`:''}</td><td class="l">${o.peng}${o.kat==='NON REGULAR'?' · non reg':''}</td><td class="l">${o.jalur||''}${o.dest&&o.dest.toUpperCase()!==String(o.jalur).toUpperCase()?' · '+o.dest:''}${o.luar?' <b>(luar kota)</b>':''}</td><td class="l">${o.arm}</td><td>${o.dp==null?'–':fmt(o.dp)}</td><td>${o.km==null?'–':fmt(o.km)}</td><td>${o.tat==null?'–':fmt(o.tat,1)+' j'}</td>`:`<td class="l" colspan="7" style="color:var(--muted)">${isRamp(r)?'Ramp handling: tugas di DC, tidak bawa LC':rc&&rc.k==='PERB'?'Perbantuan (roster PL): tidak ada LC atas namanya':'Tidak ada LC atas nama orang ini di tanggal tsb maupun H-1/H+1'}</td>`}
       ${i===0?`<td rowspan="${L.length}">${rc&&rc.dc!=null&&rc.dc>=0?n1(rc.dc)+' j':'–'}</td>`:''}</tr>`).join('');
   }).join('');
-  return `<table class="rcd" style="width:100%;font-size:12px"><thead><tr><th class="l">Tanggal</th><th>Masuk–pulang</th><th>Lama kerja</th><th class="l">Penyebab</th><th class="l">LC</th><th class="l">Tipe kirim</th><th class="l">Jalur / tujuan</th><th class="l">Armada</th><th>DP</th><th>Jarak (km)</th><th>TAT</th><th>Di luar trip</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="rcd" style="width:100%;font-size:12px"><thead><tr><th class="l">Tanggal</th><th>Masuk–pulang</th><th>Lama kerja</th><th class="l">Penyebab</th><th class="l">LC</th><th class="l">Tipe kirim</th><th class="l">Jalur / tujuan</th><th class="l">Armada</th><th>DP</th><th>Jarak (km)</th><th>TAT</th><th>Di luar TAT</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function downloadL12Csv(){
-  const head=['NIK','Nama','Facility','Site','Jabatan','Tanggal','Masuk','Pulang','Lama kerja','Penyebab','Pola kiriman','LC','Tipe kirim','Jalur','Tujuan','Armada','DP','Jarak km','TAT jam','Di luar trip jam','Hari > 12 jam (total orang ini)'];
+  const head=['NIK','Nama','Facility','Site','Jabatan','Tanggal','Masuk','Pulang','Lama kerja','Penyebab','Pola kiriman','LC','Tipe kirim','Jalur','Tujuan','Armada','DP','Jarak km','TAT jam','Di luar TAT jam (absen - TAT)','Hari > 12 jam (total orang ini)'];
   const rows=[]; (L12P.shown||[]).forEach(p=>p.days.forEach(({r,rc})=>{ const L = rc&&rc.lcs.length?rc.lcs:[null];
     L.forEach(o=>rows.push([p.nik,`"${p.nama}"`,p.fac,p.site,p.job,r.date,hm(r.tin),hm(r.tout),hhmm(r.dur),rc?RC_LBL[rc.k]:'',`"${patOf(r)||''}"`,o?o.lc:'',o?`"${o.peng}"`:'',o?`"${o.jalur}"`:'',o?`"${o.dest}"`:'',o?o.arm:'',o&&o.dp!=null?o.dp:'',o&&o.km!=null?o.km:'',o&&o.tat!=null?o.tat:'',rc&&rc.dc!=null&&rc.dc>=0?rc.dc.toFixed(1):'',p.n])); }));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(r=>r.join(','))].join('\n')],{type:'text/csv'}));
@@ -2021,8 +2021,8 @@ async function loadLcAll(){
 const RC_DEF = [
   ['TRIP','Trip panjang','TAT LC ≥ 10 jam'],
   ['MULTI','Multi LC','≥ 2 LC sehari'],
-  ['DC','Lama di DC','≥ 4 jam di luar trip'],
-  ['MIX','Gabungan','trip 8–10 jam + di DC 2–4 jam'],
+  ['DC','Di luar TAT','absen − TAT ≥ 4 jam (belum dicek jam armada)'],
+  ['MIX','Gabungan','TAT 8–10 jam + di luar TAT 2–4 jam'],
   ['PREV','Lanjutan trip kemarin','LC tanggal H-1'],
   ['NEXT','Persiapan kirim besok','LC tanggal H+1'],
   ['PERB','Perbantuan','roster PL, tanpa LC'],
