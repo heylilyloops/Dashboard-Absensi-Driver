@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T08:52+07:00",
+  "updated_at": "2026-12-22T11:56+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
@@ -438,8 +438,8 @@
         "date_max": "2026-12-21"
       },
       "CORP SIDOARJO": {
-        "rows": 17050,
-        "kept": 5375,
+        "rows": 17049,
+        "kept": 5376,
         "missing_cols": [],
         "header_row": 1,
         "header": [
