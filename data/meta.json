@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T14:47+07:00",
+  "updated_at": "2026-12-22T16:09+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
@@ -228,6 +228,11 @@
         "rows": 33310,
         "kept": 10541,
         "missing_cols": [],
+        "armada_cols": {
+          "COUT": "Armada Check Out DC",
+          "CIN": "Armada Check In DC"
+        },
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -273,7 +278,9 @@
           "Help Day",
           "SLA Check In",
           "",
-          "Sizing Armada"
+          "Sizing Armada",
+          "Armada Check Out DC",
+          "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
         "date_max": "2026-12-21"
@@ -281,7 +288,12 @@
       "AHI JABABEKA": {
         "rows": 35060,
         "kept": 11594,
-        "missing_cols": [],
+        "missing_cols": [
+          "COUT",
+          "CIN"
+        ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -338,8 +350,12 @@
         "rows": 10450,
         "kept": 3596,
         "missing_cols": [
-          "OLF"
+          "OLF",
+          "COUT",
+          "CIN"
         ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -386,7 +402,12 @@
       "HCI CIKUPA": {
         "rows": 24286,
         "kept": 8225,
-        "missing_cols": [],
+        "missing_cols": [
+          "COUT",
+          "CIN"
+        ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -440,7 +461,12 @@
       "CORP SIDOARJO": {
         "rows": 17049,
         "kept": 5376,
-        "missing_cols": [],
+        "missing_cols": [
+          "COUT",
+          "CIN"
+        ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -493,7 +519,12 @@
       "CORP TALLO": {
         "rows": 18062,
         "kept": 2644,
-        "missing_cols": [],
+        "missing_cols": [
+          "COUT",
+          "CIN"
+        ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
@@ -546,7 +577,12 @@
       "CORP TAMORA": {
         "rows": 20533,
         "kept": 3620,
-        "missing_cols": [],
+        "missing_cols": [
+          "COUT",
+          "CIN"
+        ],
+        "armada_cols": {},
+        "armada_filled": 0,
         "header_row": 1,
         "header": [
           "LC",
