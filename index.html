@@ -431,7 +431,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     <div class="sec-title"><h2>4 · Lama Kerja per Hari</h2><span>dari absen masuk sampai absen pulang · normal 8 jam, lembur maksimal 4 jam sehari (PP 35/2021)</span></div>
     <div class="card">
       <h3>Rata-rata jumlah driver menurut lama kerja</h3>
-      <div class="desc">Isi = rata-rata jumlah orang per hari di tiap rentang jam · hanya hari yang absen masuk & pulangnya lengkap · baris &gt; 12 jam: makin merah = makin banyak</div>
+      <div class="desc">Isi = rata-rata jumlah orang per hari di tiap rentang jam · hanya hari dalam kota yang absen masuk &amp; pulangnya lengkap (hari luar kota: perdin / bawa LC luar kota, tidak dihitung karena aturan jamnya beda) · baris &gt; 12 jam: makin merah = makin banyak</div>
       <div class="tbl-wrap flat"><table id="tDur"></table></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -700,6 +700,8 @@ function prepare(raw){
     o.lkLC = LCMAP ? (LCMAP.get(o.nikn+'|'+o.date)||[]) : [];
     // hari luar kota = status perdin, ATAU masuk kerja dan ada LC luar kota atas namanya
     o.trip = o.lk || (o.present && o.lkLC.length>0);
+    // hari luar kota (perdin LK / bawa LC luar kota) TIDAK dihitung di lama kerja & kerja > 12 jam — jamnya beda aturan (perdin, nyebrang hari)
+    if(o.trip && o.dur!=null){ o.durLK = o.dur; o.dur = null; }
     if(/^KLS\b/i.test(o.fac) && o.site==='Jababeka') o.fac='KLS JABABEKA';
     if(o.site==='Jakarta (KLS)') o.fac='KLS HO';
     return o;
@@ -1518,15 +1520,16 @@ function downloadAbCsv(){
 function renderDur(rows){
   const dr = rows.filter(r=>r.dur!=null);
   // basis sama dengan tabel Status MPP: semua hari masuk; yang jamnya tidak bisa diukur masuk baris tersendiri
-  const D = dowAvg(rows, r=>r.present ? (r.dur!=null ? bandOf(r.dur) : 'NODUR') : null);
+  const D = dowAvg(rows, r=>r.present ? (r.dur!=null ? bandOf(r.dur) : r.trip ? 'LKD' : 'NODUR') : null);
   const zero = DAYS.map(()=>0);
   const mk = (k,l,arr) => { const o={k,l,avg:arr.reduce((s,v)=>s+v,0)/7}; DAYS.forEach((d,i)=>o['d'+i]=arr[i]); return o; };
   const data = BANDS.map(b=>mk(b.k,b.l,D[b.k]||zero));
   const meas = DAYS.map((d,i)=>data.reduce((s,o)=>s+o['d'+i],0));
-  const noDur = mk('NODUR','Masuk, jam tidak terukur (perdin, absen tidak lengkap)', D.NODUR||zero); noDur._muted=true;
+  const noDur = mk('NODUR','Masuk, jam tidak terukur (absen tidak lengkap)', D.NODUR||zero); noDur._muted=true;
+  const lkD = mk('LKD','Luar kota (tidak dihitung di lama kerja)', D.LKD||zero); lkD._muted=true;
   // bulatkan: total masuk = "Masuk kerja" di tabel Status (bilangan bulat yang sama)
   const MI = statusInt(rows).M, tgt = {}; INT_KEYS.forEach(k=>tgt[k]=MI[k]);
-  intRows(data.concat([noDur]), tgt);
+  intRows(data.concat([lkD, noDur]), tgt);
   const tot = mk('TOT','Total masuk kerja', zero); INT_KEYS.forEach(k=>tot[k]=tgt[k]);
   const totM = mk('MEAS','Terukur', zero); INT_KEYS.forEach(k=>totM[k]=data.reduce((a,o)=>a+o[k],0));
   // rata-rata lama kerja per hari (menit)
@@ -1537,13 +1540,13 @@ function renderDur(rows){
   const b3 = data.find(o=>o.k==='B3'), mx = Math.max(...DAYS.map((d,i)=>b3['d'+i]), 0.0001);
   const st = (r,i) => r.k==='B3' && r['d'+i]>0 ? `background:rgba(184,64,26,${(0.10+0.55*(r['d'+i]/mx)).toFixed(2)});font-weight:700;${r['d'+i]/mx>0.6?'color:#fff':''}` : '';
   // % rentang jam dihitung dari hari yang terukur
-  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i])}</b>` : r.k==='NODUR' ? `<span style="color:var(--muted)">${fmt(r['d'+i])}</span>` : `${fmt(r['d'+i])}${sub(pct(r['d'+i],totM['d'+i],0))}`;
+  const cellv = (r,i) => r._dur ? hhmm(r['d'+i]) : r.k==='TOT' ? `<b>${fmt(r['d'+i])}</b>` : r._muted ? `<span style="color:var(--muted)">${fmt(r['d'+i])}</span>` : `${fmt(r['d'+i])}${sub(pct(r['d'+i],totM['d'+i],0))}`;
   sortTable('tDur', [
     {k:'l', l:'Lama kerja sehari', al:'l', f:r=>r.k==='TOT'||r._dur?`<b>${r.l}</b>`:r.l},
     ...DAYS.map((d,i)=>({k:'d'+i, l:d, f:r=>cellv(r,i), st:r=>st(r,i)})),
-    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg)}</b>`:r.k==='NODUR'?`<span style="color:var(--muted)">${fmt(r.avg)}</span>`:`${fmt(r.avg)}${sub(pct(r.avg,totM.avg,0))}`},
-  ], data.concat([noDur]), {foot:[tot, avgDur]});
-  SLD.dur = {data, tot, totM, avgDur, noDur};
+    {k:'avg', l:'Rata-rata', f:r=>r._dur?hhmm(r.avg):r.k==='TOT'?`<b>${fmt(r.avg)}</b>`:r._muted?`<span style="color:var(--muted)">${fmt(r.avg)}</span>`:`${fmt(r.avg)}${sub(pct(r.avg,totM.avg,0))}`},
+  ], data.concat([lkD, noDur]), {foot:[tot, avgDur]});
+  SLD.dur = {data, tot, totM, avgDur, noDur, lkD};
 }
 
 /* ---- 4b · KERJA > 12 JAM PER BU ---- */
@@ -1616,7 +1619,7 @@ function renderRC(rows){
       f:r=>r[k]?`${fmt(r[k])}${sub(fmt(r[k]/r.n*100,0)+'%')}`:'0'})),
     {k:'top', l:'Penyebab utama', al:'l', v:r=>r.top||'', f:r=>r.top?`<b>${RC_LBL[r.top]}</b>`:'–'},
   ], data, {key:'n', asc:false, foot:T});
-  $('rcDesc').innerHTML = `Tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: luar kota → ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
+  $('rcDesc').innerHTML = `Hari luar kota (perdin / bawa LC luar kota) tidak dihitung · tiap hari &gt; 12 jam dicocokkan dengan LC di MASTER LC (DriverId / Crew1Id + tanggal kirim), satu hari = satu penyebab, kalau di tanggal itu tidak ada LC: ramp handling → roster PL (perbantuan) → ada LC tanggal kemarin (lanjutan trip) → ada LC tanggal besok (persiapan) → sisanya <b>Tanpa LC</b> = LC tidak ketemu, perlu cek DriverId/Crew1Id di MASTER LC · kalau ada LC: ≥ 2 LC sehari → TAT kosong → TAT ≥ 10 jam (trip panjang) → sisa jam kerja di luar trip ≥ 4 jam (lama di DC: muat, antre, tunggu berangkat/serah terima) → selain itu gabungan keduanya · TAT = durasi trip di MASTER LC · % = porsi dari hari &gt; 12 jam BU itu (makin merah = makin dominan) · detail per tanggal ada di daftar nama di bawah (klik baris)`;
   SLD.rc = {data, T};
 }
 function renderPat(rows){
@@ -1825,7 +1828,7 @@ function buildTrips(){
       t.dest = uniq(lcs.map(l=>l.dest)).join(', ');
       t.armada = uniq(lcs.map(l=>l.armada)).join(', ');
       t.outOk = t.rows.filter(x=>x.tout!=null).length;
-      t.dur = t.days===1 && t.rows[0].status==='HADIR' && t.rows[0].dur!=null ? t.rows[0].dur : null;   // trip pulang-hari (absen Hadir): lama kerja hari itu
+      t.dur = t.days===1 && t.rows[0].status==='HADIR' && (t.rows[0].durLK ?? t.rows[0].dur) != null ? (t.rows[0].durLK ?? t.rows[0].dur) : null;   // trip pulang-hari (absen Hadir): lama kerja hari itu
       t.bef = t.start<=g.min ? 'NA' : dayCls(day.get(k0+addDays(t.start,-1)));
       if(t.end>=g.max){ t.aft='NA'; t.rec=null; }
       else { t.aft = dayCls(day.get(k0+addDays(t.end,1))); let n=0; while(dayCls(day.get(k0+addDays(t.end,1+n)))==='OFF') n++; t.rec = t.aft==='NA'?null:n; }
@@ -2017,7 +2020,6 @@ async function loadLcAll(){
 const RC_DEF = [
   ['TRIP','Trip panjang','TAT LC ≥ 10 jam'],
   ['MULTI','Multi LC','≥ 2 LC sehari'],
-  ['LUAR','Luar kota','LC luar kota'],
   ['DC','Lama di DC','≥ 4 jam di luar trip'],
   ['MIX','Gabungan','trip 8–10 jam + di DC 2–4 jam'],
   ['PREV','Lanjutan trip kemarin','LC tanggal H-1'],
@@ -2027,7 +2029,7 @@ const RC_DEF = [
   ['NOLC','Tanpa LC','LC tidak ketemu, cek data'],
   ['NOTAT','TAT kosong','TAT di master LC tidak terisi'],
 ];
-const RC_LBL = Object.fromEntries(RC_DEF.map(d=>[d[0],d[1]]));
+const RC_LBL = Object.assign(Object.fromEntries(RC_DEF.map(d=>[d[0],d[1]])), {LUAR:'Luar kota'});
 const isRamp = r => /RAMP/i.test(String(r.job||''));
 // pola kiriman sehari: gabungan Type Delivery + jumlah LC, mis. "HUB + Store (2 LC)"
 function patOf(r){
