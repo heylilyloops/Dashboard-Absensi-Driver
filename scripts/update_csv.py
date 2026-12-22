@@ -478,7 +478,40 @@ LC_COLS = {
     "AREA": ["Area", "AREA"], "JALUR": ["Jalur"], "KATEGORI": ["Kategori"], "DO": ["DO", "TOTAL DO"], "DP": ["DP"],
     "CBM": ["CBM"], "OLF": ["OLF"], "TAT": ["TAT"], "DRIVER_ID": ["DriverId"], "CREW1_ID": ["Crew1Id"],
     "SHIP_AREA": ["Shipment Area"], "KEY": ["Key"], "DESTINATION": ["Destination"], "PULAU": ["Pulau"], "JARAK": ["Jarak"],
+    # jam aktual armada keluar DC & kembali ke DC (kolom baru, nama dicocokkan longgar lewat LC_FUZZY)
+    "COUT": ["Check Out Armada"], "CIN": ["Check In Armada", "Check In Armada Balik DC"],
 }
+# pencocokan longgar untuk kolom jam armada: semua kata harus ada di header, header berisi "SLA" diabaikan
+LC_FUZZY = {
+    "COUT": [["check out"], ["checkout"], ["keluar", "armada"], ["berangkat", "armada"]],
+    "CIN": [["check in", "armada"], ["checkin", "armada"], ["check in", "balik"], ["check in", "dc"], ["kembali", "armada"], ["masuk", "armada"]],
+}
+
+
+def norm_clock(v, base_date):
+    """Jam armada -> 'YYYY-MM-DD HH:MM'. Terima serial tanggal-jam, pecahan hari (jam saja) atau teks."""
+    if v in (None, "") or not base_date:
+        return ""
+    try:
+        if isinstance(v, (int, float)):
+            f = float(v)
+            if f >= 1:   # tanggal + jam
+                return (dt.datetime(1899, 12, 30) + dt.timedelta(days=f)).strftime("%Y-%m-%d %H:%M")
+            t = dt.datetime.fromisoformat(base_date) + dt.timedelta(days=f)   # jam saja -> tanggal kirim
+            return t.strftime("%Y-%m-%d %H:%M")
+        txt = str(v).strip()
+        m = re.match(r"^(?:(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})\s+)?(\d{1,2})[:.](\d{2})", txt)
+        if not m:
+            return ""
+        d, mo, y, hh, mm = m.groups()
+        if d:
+            y = int(y); y = y + 2000 if y < 100 else y
+            day = dt.date(y, int(mo), int(d))
+        else:
+            day = dt.date.fromisoformat(base_date)
+        return dt.datetime(day.year, day.month, day.day, int(hh), int(mm)).strftime("%Y-%m-%d %H:%M")
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def norm_dt(v):
@@ -525,6 +558,14 @@ def sync_lc(gc, min_date=""):
                 for n in names:
                     if n in header:
                         pos[out] = header.index(n) + 1; break
+            low = [h.lower() for h in header]
+            for out, pats in LC_FUZZY.items():
+                if out in pos:
+                    continue
+                for words in pats:
+                    hit = [i for i, h in enumerate(low) if "sla" not in h and all(w in h for w in words) and (i + 1) not in pos.values()]
+                    if hit:
+                        pos[out] = hit[0] + 1; break
             letter = lambda c: re.sub(r"\d", "", gspread.utils.rowcol_to_a1(1, c))
             ranges = [f"{letter(c)}{hi + 2}:{letter(c)}" for c in pos.values()]
             vals = ws.batch_get(ranges, value_render_option="UNFORMATTED_VALUE", date_time_render_option="SERIAL_NUMBER")
@@ -539,13 +580,24 @@ def sync_lc(gc, min_date=""):
                     df[c] = ""
             df["DATE"] = df["DATE"].map(norm_lc_date)
             df["TAT"] = df["TAT"].map(lambda v: round(float(v) * 24, 2) if isinstance(v, (int, float)) and v else "")  # jam
+            df["COUT"] = [norm_clock(v, d) for v, d in zip(df["COUT"], df["DATE"])]
+            df["CIN"] = [norm_clock(v, d) for v, d in zip(df["CIN"], df["DATE"])]
+            # jam kembali (jam saja) lebih awal dari jam keluar -> kembali keesokan harinya
+            def _fix_cin(o, i):
+                if o and i and i < o:
+                    t = dt.datetime.fromisoformat(i) + dt.timedelta(days=1)
+                    return t.strftime("%Y-%m-%d %H:%M") if (t - dt.datetime.fromisoformat(o)).total_seconds() < 86400 else i
+                return i
+            df["CIN"] = [_fix_cin(o, i) for o, i in zip(df["COUT"], df["CIN"])]
             for c in ["DRIVER_ID", "CREW1_ID", "TRANSNO", "NOPOL"]:
                 df[c] = df[c].astype(str).str.strip().replace({"nan": "", "None": "", "-": "", "0": ""})
             total = len(df)
             df = df[(df["TRANSNO"] != "") & (df["DATE"] >= (min_date or "0")) & ((df["DRIVER_ID"] != "") | (df["CREW1_ID"] != ""))]
             df.insert(0, "SITE", site); df.insert(1, "TAB", tab)
             frames.append(df[["SITE", "TAB"] + list(LC_COLS)])
-            info["tabs"][tab] = {"rows": total, "kept": len(df), "missing_cols": [c for c in LC_COLS if c not in pos], "header_row": hi + 1, "header": header[:80],
+            info["tabs"][tab] = {"rows": total, "kept": len(df), "missing_cols": [c for c in LC_COLS if c not in pos],
+                                 "armada_cols": {k: header[pos[k] - 1] for k in ("COUT", "CIN") if k in pos},
+                                 "armada_filled": int(((df["COUT"] != "") & (df["CIN"] != "")).sum()), "header_row": hi + 1, "header": header[:80],
                                  "date_min": df["DATE"].min() if len(df) else "", "date_max": df["DATE"].max() if len(df) else ""}
             print(f"LC {tab}: {len(df)} dari {total} baris")
         except Exception as e:  # noqa: BLE001
@@ -556,7 +608,7 @@ def sync_lc(gc, min_date=""):
         info["rows_all"] = len(out)
         # semua LC (dalam & luar kota) untuk analisa root cause kerja > 12 jam -> data/LC_ALL.csv
         full = out[["SITE", "TRANSNO", "DATE", "ARMADA", "PENGIRIMAN", "JALUR", "KATEGORI", "DO", "DP", "CBM", "TAT",
-                    "DRIVER_ID", "CREW1_ID", "SHIP_AREA", "DESTINATION", "JARAK"]].copy()
+                    "DRIVER_ID", "CREW1_ID", "SHIP_AREA", "DESTINATION", "JARAK", "COUT", "CIN"]].copy()
         for c in ["DO", "DP", "CBM", "JARAK", "TAT"]:
             full[c] = pd.to_numeric(full[c], errors="coerce").round(1)
         full.loc[~full["TAT"].between(0.1, 48), "TAT"] = None        # TAT (jam) tidak wajar -> kosong
