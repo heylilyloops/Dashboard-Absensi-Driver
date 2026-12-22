@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T16:09+07:00",
+  "updated_at": "2026-12-22T16:21+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
@@ -232,7 +232,7 @@
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 0,
+        "armada_filled": 10383,
         "header_row": 1,
         "header": [
           "LC",
@@ -288,11 +288,11 @@
       "AHI JABABEKA": {
         "rows": 35060,
         "kept": 11594,
-        "missing_cols": [
-          "COUT",
-          "CIN"
-        ],
-        "armada_cols": {},
+        "missing_cols": [],
+        "armada_cols": {
+          "COUT": "Armada Check Out DC",
+          "CIN": "Armada Check In DC"
+        },
         "armada_filled": 0,
         "header_row": 1,
         "header": [
@@ -341,7 +341,9 @@
           "SLA Check In",
           "Sizing Armada",
           "Shipping Line",
-          "LC TYPE"
+          "LC TYPE",
+          "Armada Check Out DC",
+          "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
         "date_max": "2026-12-21"
