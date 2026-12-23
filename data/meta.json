@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-23T09:34+07:00",
+  "updated_at": "2026-12-23T11:07+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
-    "NDC_SIDOARJO.csv": 12156,
+    "NDC_SIDOARJO.csv": 12142,
     "RDC_TALLO.csv": 3911,
     "RDC_TAMORA.csv": 2522
   },
@@ -412,7 +412,7 @@
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 7499,
+        "armada_filled": 7501,
         "header_row": 1,
         "header": [
           "LC",
