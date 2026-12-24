@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T11:07+07:00",
+  "updated_at": "2026-12-24T11:14+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
-    "NDC_SIDOARJO.csv": 12142,
-    "RDC_TALLO.csv": 3911,
+    "NDC_SIDOARJO.csv": 11928,
+    "RDC_TALLO.csv": 4058,
     "RDC_TAMORA.csv": 2522
   },
   "tabs": [
@@ -225,14 +225,14 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 33408,
-        "kept": 10638,
+        "rows": 33504,
+        "kept": 10734,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 10475,
+        "armada_filled": 10568,
         "header_row": 1,
         "header": [
           "LC",
@@ -283,17 +283,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "AHI JABABEKA": {
-        "rows": 35188,
-        "kept": 11721,
+        "rows": 35319,
+        "kept": 11851,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 11656,
+        "armada_filled": 11769,
         "header_row": 1,
         "header": [
           "LC",
@@ -346,11 +346,11 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "KLS JABABEKA": {
-        "rows": 10494,
-        "kept": 3640,
+        "rows": 10537,
+        "kept": 3683,
         "missing_cols": [
           "OLF"
         ],
@@ -358,7 +358,7 @@
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 3241,
+        "armada_filled": 3270,
         "header_row": 1,
         "header": [
           "LC",
@@ -402,17 +402,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "HCI CIKUPA": {
         "rows": 24282,
-        "kept": 8307,
+        "kept": 8388,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 7501,
+        "armada_filled": 7586,
         "header_row": 1,
         "header": [
           "LC",
@@ -463,17 +463,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "CORP SIDOARJO": {
-        "rows": 17106,
-        "kept": 5433,
+        "rows": 17155,
+        "kept": 5482,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 5420,
+        "armada_filled": 5478,
         "header_row": 1,
         "header": [
           "LC",
@@ -523,17 +523,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2678,
+        "kept": 2713,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 2660,
+        "armada_filled": 2695,
         "header_row": 1,
         "header": [
           "LC",
@@ -583,17 +583,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3668,
+        "kept": 3709,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 3600,
+        "armada_filled": 3640,
         "header_row": 1,
         "header": [
           "LC",
@@ -643,13 +643,13 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-22"
+        "date_max": "2026-12-23"
       }
     },
     "errors": [],
-    "rows_all": 46051,
-    "rows_full": 46051,
-    "rows": 3804
+    "rows_all": 46526,
+    "rows_full": 46526,
+    "rows": 3845
   },
   "sources": {
     "RDC Tallo": {
@@ -657,7 +657,7 @@
       "tab": "Data Kehadiran_RDC Makassar",
       "leave_approved": 93,
       "leave_filled": 0,
-      "rows": 3963,
+      "rows": 4110,
       "with_keterangan": 189,
       "master_desc": 189,
       "master_filled": 0,
