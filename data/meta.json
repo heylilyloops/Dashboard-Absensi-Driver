@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T11:14+07:00",
+  "updated_at": "2026-12-25T10:56+07:00",
   "files": {
     "NDC_JABABEKA.csv": 43365,
     "NDC_CIKUPA.csv": 18139,
@@ -225,14 +225,14 @@
     "status": "ok",
     "tabs": {
       "HCI JABABEKA": {
-        "rows": 33504,
-        "kept": 10734,
+        "rows": 33593,
+        "kept": 10822,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 10568,
+        "armada_filled": 10653,
         "header_row": 1,
         "header": [
           "LC",
@@ -283,17 +283,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "AHI JABABEKA": {
-        "rows": 35319,
-        "kept": 11851,
+        "rows": 35457,
+        "kept": 11987,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 11769,
+        "armada_filled": 11904,
         "header_row": 1,
         "header": [
           "LC",
@@ -346,11 +346,11 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "KLS JABABEKA": {
-        "rows": 10537,
-        "kept": 3683,
+        "rows": 10565,
+        "kept": 3711,
         "missing_cols": [
           "OLF"
         ],
@@ -358,7 +358,7 @@
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 3270,
+        "armada_filled": 3286,
         "header_row": 1,
         "header": [
           "LC",
@@ -402,17 +402,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "HCI CIKUPA": {
         "rows": 24282,
-        "kept": 8388,
+        "kept": 8471,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 7586,
+        "armada_filled": 7670,
         "header_row": 1,
         "header": [
           "LC",
@@ -463,17 +463,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "CORP SIDOARJO": {
-        "rows": 17155,
-        "kept": 5482,
+        "rows": 17207,
+        "kept": 5534,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 5478,
+        "armada_filled": 5524,
         "header_row": 1,
         "header": [
           "LC",
@@ -523,17 +523,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "CORP TALLO": {
         "rows": 18062,
-        "kept": 2713,
+        "kept": 2741,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 2695,
+        "armada_filled": 2723,
         "header_row": 1,
         "header": [
           "LC",
@@ -583,17 +583,17 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       },
       "CORP TAMORA": {
         "rows": 20533,
-        "kept": 3709,
+        "kept": 3747,
         "missing_cols": [],
         "armada_cols": {
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 3640,
+        "armada_filled": 3678,
         "header_row": 1,
         "header": [
           "LC",
@@ -643,13 +643,13 @@
           "Armada Check In DC"
         ],
         "date_min": "2026-09-01",
-        "date_max": "2026-12-23"
+        "date_max": "2026-12-24"
       }
     },
     "errors": [],
-    "rows_all": 46526,
-    "rows_full": 46526,
-    "rows": 3845
+    "rows_all": 46979,
+    "rows_full": 46979,
+    "rows": 3878
   },
   "sources": {
     "RDC Tallo": {
