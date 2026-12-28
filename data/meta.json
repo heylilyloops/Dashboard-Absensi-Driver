@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-28T09:26+07:00",
+  "updated_at": "2026-12-28T10:58+07:00",
   "files": {
     "NDC_JABABEKA.csv": 46102,
     "NDC_CIKUPA.csv": 19406,
     "NDC_SIDOARJO.csv": 12792,
-    "RDC_TALLO.csv": 4058,
+    "RDC_TALLO.csv": 4254,
     "RDC_TAMORA.csv": 2900
   },
   "tabs": [
@@ -358,7 +358,7 @@
           "COUT": "Armada Check Out DC",
           "CIN": "Armada Check In DC"
         },
-        "armada_filled": 3296,
+        "armada_filled": 3301,
         "header_row": 1,
         "header": [
           "LC",
@@ -657,9 +657,9 @@
       "tab": "Data Kehadiran_RDC Makassar",
       "leave_approved": 93,
       "leave_filled": 0,
-      "rows": 4110,
-      "with_keterangan": 189,
-      "master_desc": 189,
+      "rows": 4306,
+      "with_keterangan": 191,
+      "master_desc": 191,
       "master_filled": 0,
       "master_conflict": 0
     }
