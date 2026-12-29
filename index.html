@@ -28,7 +28,24 @@ header .upd{font-size:12px;color:#c7d2fe;text-align:right}
 .vi-link{font-size:12.5px;font-weight:600;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:7px 12px}
 .vi-link:hover{background:rgba(255,255,255,.1)}
 .vi-note{font-size:12px;color:var(--ink-2);background:#fff8e6;border:1px solid #f6e2b0;border-radius:8px;padding:8px 12px;margin:-4px 0 12px}
-main{max-width:1440px;margin:0 auto;padding:20px 28px 48px}
+main{max-width:1440px;margin:0 auto;padding:20px 28px 48px;flex:1;min-width:0}
+.layout{display:flex;align-items:flex-start}
+#side{position:sticky;top:0;align-self:flex-start;width:212px;flex:0 0 212px;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line,#e3e8f0);padding:18px 10px;box-sizing:border-box}
+#side .sh{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a94a6);padding:4px 12px 8px}
+#side a{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;color:var(--ink,#1b2437);text-decoration:none;font-weight:600;font-size:13.5px;line-height:1.3;margin-bottom:2px}
+#side a .ic{width:18px;flex:0 0 18px;text-align:center;opacity:.8}
+#side a small{display:block;font-weight:500;font-size:11px;color:var(--muted,#8a94a6);margin-top:2px}
+#side a:hover{background:#f2f5fa}
+#side a.on{background:var(--navy,#1e2d4a);color:#fff}
+#side a.on small{color:#c9d3e6}
+#side .new{font-size:9.5px;background:#f2a600;color:#1b2437;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.page.hidden{display:none}
+#app:not([data-pg="hadir"]) #rosterAlert{display:none!important}
+@media (max-width:900px){.layout{display:block}#side{position:sticky;z-index:50;width:auto;height:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line,#e3e8f0)}#side .sh{display:none}#side a{white-space:nowrap;margin:0}#side a small{display:none}}
+.qpos{font-weight:700}.qpos.lo{color:#c81e1e}.qpos.hi{color:#16794a}.qpos.mid{color:inherit}
+.pflag{display:inline-block;font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;background:#fff3d6;color:#8a5a00;margin:1px 2px 1px 0}
+.trend{font-size:11.5px;color:var(--muted,#8a94a6);white-space:nowrap}
+.trend b{color:var(--ink,#1b2437)}
 
 /* filters */
 .filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:18px}
@@ -323,6 +340,15 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
   </div>
 </header>
 
+<div class="layout">
+<aside id="side">
+  <div class="sh">Menu</div>
+  <a href="#hadir" data-page="hadir"><span class="ic">◉</span><span>Kehadiran &amp; Roster<small>ringkasan, kehadiran per hari, roster, tidak masuk</small></span></a>
+  <a href="#jam" data-page="jam"><span class="ic">◷</span><span>Lama Kerja<small>range jam, &gt; 12 jam &amp; penyebabnya</small></span></a>
+  <a href="#lk" data-page="lk"><span class="ic">➜</span><span>Luar Kota<small>perjalanan &amp; kondisi driver</small></span></a>
+  <a href="#daftar" data-page="daftar"><span class="ic">☰</span><span>Daftar Driver<small>per orang &amp; tindak lanjut</small></span></a>
+  <a href="#prod" data-page="prod"><span class="ic">▲</span><span>Produktivitas Driver<span class="new">BARU</span><small>output per driver vs kelompoknya</small></span></a>
+</aside>
 <main>
   <div id="state">
     <b>Memuat data dari GitHub…</b>
@@ -353,6 +379,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     <div class="cover-note" id="coverNote"></div>
     <div class="roster-alert" id="rosterAlert" style="display:none"></div>
 
+    <div class="page" data-page="hadir">
     <!-- RINGKASAN -->
     <div class="sec-title"><h2>Ringkasan</h2><span id="periodLbl"></span></div>
     <div class="sum3" id="sum"></div>
@@ -381,7 +408,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
 
     <!-- 1 -->
-    <div class="sec-title"><h2>1 · Kehadiran per Hari</h2><span>rata-rata jumlah orang yang masuk kerja tiap hari Senin–Minggu · klik judul kolom untuk mengurutkan</span></div>
+    <div class="sec-title"><h2>Kehadiran per Hari</h2><span>rata-rata jumlah orang yang masuk kerja tiap hari Senin–Minggu · klik judul kolom untuk mengurutkan</span></div>
     <div class="card">
       <h3>Rata-rata orang masuk kerja per hari</h3>
       <div class="desc" id="attDesc">Angka besar = rata-rata orang masuk di hari itu (termasuk dinas & perdin) · angka kecil = % dari jumlah MPP · warna paling terang = hari paling sepi</div>
@@ -396,7 +423,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
 
     <!-- KESEHATAN ROSTER -->
-    <div class="sec-title" id="roster"><h2>2 · Kesehatan Roster</h2><span>beban per orang: hari kerja berturut-turut, jatah OFF, dan jam kerja per minggu · warna mengacu aturan istirahat mingguan (UU Ketenagakerjaan Ps. 79) &amp; batas lembur (PP 35/2021)</span></div>
+    <div class="sec-title" id="roster"><h2>Kesehatan Roster</h2><span>beban per orang: hari kerja berturut-turut, jatah OFF, dan jam kerja per minggu · warna mengacu aturan istirahat mingguan (UU Ketenagakerjaan Ps. 79) &amp; batas lembur (PP 35/2021)</span></div>
     <div class="sum" id="rsSum"></div>
     <div class="card" style="margin-top:14px">
       <h3>Kesehatan roster per site</h3>
@@ -414,7 +441,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
 
     <!-- TIDAK MASUK BERTURUT -->
-    <div class="sec-title" id="absen"><h2>3 · Tidak Masuk Berturut-turut</h2><span>rangkaian hari tidak masuk (cuti, sakit, izin, mangkir, tanpa keterangan) tanpa diselingi hari kerja · hari OFF di tengahnya (maks. 2 hari) dilewati, tidak memutus dan tidak dihitung · mangkir 5 hari kerja berturut-turut = dasar PHK kualifikasi mengundurkan diri (PP 35/2021 Ps. 36 huruf j, setelah 2x pemanggilan tertulis)</span></div>
+    <div class="sec-title" id="absen"><h2>Tidak Masuk Berturut-turut</h2><span>rangkaian hari tidak masuk (cuti, sakit, izin, mangkir, tanpa keterangan) tanpa diselingi hari kerja · hari OFF di tengahnya (maks. 2 hari) dilewati, tidak memutus dan tidak dihitung · mangkir 5 hari kerja berturut-turut = dasar PHK kualifikasi mengundurkan diri (PP 35/2021 Ps. 36 huruf j, setelah 2x pemanggilan tertulis)</span></div>
     <div class="sum" id="abSum"></div>
     <div class="card" style="margin-top:14px">
       <h3>Rangkaian tidak masuk per orang</h3>
@@ -428,8 +455,10 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap"><table id="tAb"></table></div>
     </div>
 
+    </div>
+    <div class="page" data-page="jam">
     <!-- 4 -->
-    <div class="sec-title"><h2>4 · Lama Kerja per Hari</h2><span>dari absen masuk sampai absen pulang · normal 8 jam, lembur maksimal 4 jam sehari (PP 35/2021)</span></div>
+    <div class="sec-title"><h2>Lama Kerja per Hari</h2><span>dari absen masuk sampai absen pulang · normal 8 jam, lembur maksimal 4 jam sehari (PP 35/2021)</span></div>
     <div class="card">
       <h3>Rata-rata jumlah driver menurut lama kerja</h3>
       <div class="desc">Isi = rata-rata jumlah orang per hari di tiap rentang jam · hanya hari dalam kota yang absen masuk &amp; pulangnya lengkap (hari luar kota: perdin / bawa LC luar kota, tidak dihitung karena aturan jamnya beda) · baris &gt; 12 jam: makin merah = makin banyak</div>
@@ -461,8 +490,9 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="desc">Satu baris = satu orang · urut dari yang paling sering &gt; 12 jam · tanggal = hari-hari yang lama kerjanya lebih dari 12 jam · ikut filter periode, site, facility &amp; jabatan di atas</div>
     </div>
 
-    <!-- 4 -->
-    <div class="sec-title" id="lk"><h2>5 · Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
+    </div>
+    <div class="page" data-page="lk">
+    <div class="sec-title" id="lk"><h2>Pengiriman Luar Kota</h2><span>trip dari status Perdin di absensi + LC luar kota · kondisi driver sehari sebelum berangkat dan sehari setelah pulang · bahan evaluasi expansi luar kota</span></div>
     <div class="sum" id="lkSum"></div>
     <div class="grid2" style="margin-top:14px">
       <div class="card">
@@ -509,8 +539,9 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap"><table id="tLkTrip"></table></div>
     </div>
 
-    <!-- 5 -->
-    <div class="sec-title" id="daftar"><h2>6 · Daftar Driver</h2><span>pilih kategori untuk melihat siapa yang perlu ditindaklanjuti · klik judul kolom untuk mengurutkan</span></div>
+    </div>
+    <div class="page" data-page="daftar">
+    <div class="sec-title" id="daftar"><h2>Daftar Driver</h2><span>pilih kategori untuk melihat siapa yang perlu ditindaklanjuti · klik judul kolom untuk mengurutkan</span></div>
     <div class="card">
       <div class="tbl-tools">
         <div class="chips" id="chips"></div>
@@ -524,6 +555,30 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
       <div class="tbl-wrap"><table id="tPerson"></table></div>
     </div>
 
+    </div>
+    <div class="page" data-page="prod">
+    <div class="sec-title"><h2>Produktivitas Driver</h2><span id="prodLbl"></span></div>
+    <div class="cover-note" style="display:block;margin-bottom:12px">Tahap visibility: belum ada skor atau standar resmi. Tiap driver dibandingkan dengan <b>kelompoknya</b> (site + jenis armada yang paling sering dia bawa), supaya driver CDE tidak dibandingkan dengan driver CDD/container. Hanya jabatan <b>Driver</b>, hari kirim <b>dalam kota</b>.</div>
+    <div class="sum3" id="prodSum"></div>
+    <div class="card" style="margin-top:14px">
+      <h3>Sebaran per kelompok — bahan calon standar</h3>
+      <div class="tbl-wrap"><table id="tProdGrp"></table></div>
+      <div class="desc" id="prodGrpDesc"></div>
+    </div>
+    <div class="card" style="margin-top:14px" id="prodListCard">
+      <h3>Daftar driver</h3>
+      <div class="tbl-tools"><div class="chips" id="prodChips"></div></div>
+      <div class="tbl-tools">
+        <input id="prodQ" placeholder="Cari nama atau NIK…">
+        <span class="count" id="prodCount"></span>
+        <div class="spacer"></div>
+        <button class="btn" id="btnProdCsv">Download CSV</button>
+      </div>
+      <div class="tbl-wrap"><table id="tProd"></table></div>
+      <div class="desc" id="prodDesc"></div>
+    </div>
+    </div>
+
     <details class="more" style="margin-top:22px"><summary>Cara baca &amp; cara hitung</summary>
       <div class="inner card method">
         <b>% Kehadiran</b> = hari driver masuk kerja ÷ hari dia wajib masuk. <b>Hari wajib masuk</b> = semua hari sesuai jadwal, kecuali hari OFF. Contoh: dijadwalkan masuk 26 hari, masuk 23 hari, sakit 1, cuti 2 → kehadiran 23 ÷ 26 = 88%.<br>
@@ -535,11 +590,13 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
         <b>Lama kerja</b> = dari absen masuk sampai absen pulang, sudah termasuk istirahat, ditulis dalam jam &amp; menit. Rentang: sampai 8 jam = normal, 8–10 jam = lembur sampai 2 jam, 10–12 jam = lembur 2–4 jam, lebih dari 12 jam = lewat batas lembur 4 jam sehari (PP 35/2021). Data di atas 20 jam dianggap salah input.<br>
         <b>Warna di ringkasan</b>: % kehadiran hijau = memenuhi target bulan itu, merah = di bawah target. <b>Warna di tabel</b> = dibanding rata-rata semua site, bukan target resmi.<br>
         <b>Perjalanan luar kota (trip)</b> = hari luar kota berturut-turut untuk satu orang. <b>Hari luar kota</b> = status Dinas/Tgs Luar Kota (Perdin) di absensi, <b>atau</b> hari masuk kerja yang ada LC luar kota atas namanya (LC dari MASTER LC NDC-RDC 2026 dengan Shipment Area = Luar Kota, dicocokkan lewat DriverId / Crew1Id dan Delivery Date). Dinas dalam kota tidak dihitung. <b>Trip pulang-hari</b> = trip 1 hari; lama kerjanya diambil dari absen masuk–pulang hari itu, hanya kalau absennya tercatat Hadir. Dilihat kondisi driver <b>sehari sebelum berangkat</b> dan <b>sehari setelah pulang</b>: istirahat (OFF), kerja biasa, kerja lebih dari 12 jam, atau tidak masuk. Trip yang berangkat di hari pertama data atau pulang di hari terakhir data tidak ikut dihitung di bagian sebelum/sesudah. <b>Perjalanan berisiko</b> (acuan sementara, belum standar resmi) = sehari sebelum berangkat kerja lebih dari 12 jam, besoknya setelah pulang kerja lebih dari 12 jam, atau perjalanan 3 hari lebih tapi besoknya tidak dapat OFF, atau trip pulang-hari dengan lama kerja lebih dari 12 jam. <b>Cek pencatatan perdin</b> membandingkan setiap LC luar kota dengan status absensi orangnya di delivery date.<br>
+        <b>Produktivitas driver</b> (tahap visibility, belum standar resmi): hanya jabatan Driver dan hari masuk <b>dalam kota</b>. <b>Hari kirim</b> = hari masuk yang ada LC atas namanya (DriverId / Crew1Id di MASTER LC, delivery date sama dengan tanggal absen). <b>DP / hari, CBM / hari, ritase / hari</b> = total DP, CBM, dan jumlah LC ÷ hari kirim. <b>Kelompok</b> = site + jenis armada yang paling sering dibawa di bulan itu; posisi driver (bawah 25% / tengah / atas 75%) dibanding driver lain di kelompok yang sama, hanya kalau driver punya ≥ 8 hari kirim dan kelompoknya ≥ 5 driver. <b>Indeks DP</b> = DP/hari driver ÷ median kelompok × 100. Bulan acuan mengikuti tanggal "Sampai" di filter; tren menampilkan semua bulan yang ada datanya.<br>
         <b>Site &amp; NIK</b> mengikuti data Variable Income: NIK angka ditulis tanpa nol di depan. Personel KLS HO yang terdaftar di MPP KLS Jakarta tampil sebagai Jakarta (KLS), sisanya masuk Jababeka.
       </div>
     </details>
   </div>
 </main>
+</div>
 
 <a href="https://rahmatpambudi-dot.github.io/connectone/" class="c1-back" aria-label="Kembali ke ConnectOne">← ConnectOne</a>
 <script>
@@ -868,6 +925,167 @@ function tile(q, val, note, cur, prev, higherBad, cls='hub neutral'){
 
 /* ================= RENDER ================= */
 let CUR = null;
+/* ================= MENU (SIDEBAR) ================= */
+let PAGE = 'hadir';
+const PAGES = ['hadir','jam','lk','daftar','prod'];
+function showPage(pg, noScroll){
+  if(!PAGES.includes(pg)) pg='hadir';
+  const changed = PAGE!==pg; PAGE = pg;
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('hidden', el.dataset.page!==pg)); $('app').dataset.pg = pg;
+  document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on', a.dataset.page===pg));
+  try{ localStorage.setItem('absPage', pg); }catch(e){}
+  if(location.hash!=='#'+pg) history.replaceState(null,'','#'+pg);
+  if(changed && CUR){ if(pg==='prod') renderProd(); else if(pg==='hadir') render(); }   // chart digambar ulang sesuai lebar
+  if(!noScroll) window.scrollTo({top:0});
+}
+function initPages(){
+  document.querySelectorAll('#side a').forEach(a=>a.onclick=e=>{ e.preventDefault(); showPage(a.dataset.page); });
+  let pg = (location.hash||'').slice(1);
+  if(!PAGES.includes(pg)){ try{ pg = localStorage.getItem('absPage')||'hadir'; }catch(e){ pg='hadir'; } }
+  PAGE = ''; showPage(pg, true);
+  // link ke bagian tertentu (mis. #roster) -> buka halamannya dulu
+  document.addEventListener('click', e=>{ const a=e.target.closest('a[href^="#"]'); if(!a||a.closest('#side')) return;
+    const id=a.getAttribute('href').slice(1), el=document.getElementById(id); const pgEl = el && el.closest('.page');
+    if(pgEl){ e.preventDefault(); showPage(pgEl.dataset.page, true); el.scrollIntoView({behavior:'smooth',block:'start'}); } });
+  $('prodQ').oninput = renderProdList; $('btnProdCsv').onclick = downloadProdCsv;
+}
+
+/* ================= PRODUKTIVITAS DRIVER ================= */
+let PROD = {list:[], chip:'all', months:[], ref:''};
+const MIN_LC_DAYS = 8;   // minimal hari ber-LC per bulan supaya angka per hari layak dibaca
+const qtl = (v,p) => { if(!v.length) return null; const a=v.slice().sort((x,y)=>x-y), i=(a.length-1)*p, lo=Math.floor(i); return a[lo]+(a[Math.min(lo+1,a.length-1)]-a[lo])*(i-lo); };
+const ymLbl = ym => `${MON[+ym.slice(5,7)-1]} ${ym.slice(2,4)}`;
+function prodMonthRecs(){
+  const s=$('fSite').value, fa=$('fFac').value, P={};
+  ROWS.forEach(r=>{
+    if(!/^DRIVER$/i.test(String(r.job||''))) return;
+    if((s&&r.site!==s)||(fa&&r.fac!==fa)) return;
+    const ym=r.date.slice(0,7), k=r.nik+'|'+ym;
+    const p = P[k] || (P[k] = {nik:r.nik, nama:r.nama, site:r.site, fac:r.fac, ym, sched:0, pres:0, mangkir:0, lain:0, perb:0, lkd:0, dk:0, lcd:0, lc:0, dp:0, cbm:0, dok:0, tat:0, durN:0, durSum:0, long:0, arm:{}, peng:{}, days:[]});
+    if(r.status!=='OFF'){ p.sched++; if(r.present) p.pres++; else if(r.status==='ALPA') p.mangkir++; else if(r.status==='LAINNYA') p.lain++; }
+    if(!r.present) return;
+    if(r.trip){ p.lkd++; return; }
+    p.dk++;
+    if(String(r.ro||'').trim().toUpperCase()==='PL') p.perb++;
+    if(r.dur!=null){ p.durN++; p.durSum+=r.dur; if(r.dur>CONFIG.LONG_H*60) p.long++; }
+    const L = LCX ? [...new Map((LCX.get(r.nikn+'|'+r.date)||[]).map(o=>[o.lc,o])).values()] : [];
+    if(!L.length) return;
+    p.lcd++; p.lc+=L.length;
+    L.forEach(o=>{ p.dp+=o.dp||0; p.cbm+=o.cbm||0; p.dok+=o.dok||0; p.tat+=o.tat||0; p.arm[o.arm||'?']=(p.arm[o.arm||'?']||0)+1; const t=String(o.peng||'?').replace(/\/.*$/,'').trim(); p.peng[t]=(p.peng[t]||0)+1; });
+    p.days.push({r, L});
+  });
+  const top = o => Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0] || '';
+  return Object.values(P).map(p=>{ const arm=top(p.arm);
+    return {...p, arm, peng:top(p.peng), grp:`${p.site} · ${arm||'–'}`, att:p.sched?p.pres/p.sched*100:null,
+      ok:p.lcd>=MIN_LC_DAYS, dpd:p.lcd?p.dp/p.lcd:null, cbmd:p.lcd?p.cbm/p.lcd:null, ritd:p.lcd?p.lc/p.lcd:null,
+      pLong:p.durN?p.long/p.durN*100:null, dur:p.durN?p.durSum/p.durN:null}; });
+}
+function renderProd(){
+  if(LCX_STATE!=='ok'){ $('prodSum').innerHTML = `<div class="card" style="grid-column:1/-1;color:var(--muted)">${LCX_STATE==='error'?'Data LC belum tersedia.':'Memuat data LC…'}</div>`; return; }
+  const recs = prodMonthRecs();
+  const months = uniq(recs.map(r=>r.ym)).sort().filter(m=>m>='2026-09');
+  const ref = ($('fTo').value||months[months.length-1]||'').slice(0,7);
+  // statistik kelompok per bulan (hanya driver dengan data cukup)
+  const G = {};
+  recs.forEach(r=>{ if(!r.ok) return; const k=r.grp+'|'+r.ym; (G[k]||(G[k]={dp:[],cbm:[],rit:[],lg:[],att:[]})); G[k].dp.push(r.dpd); G[k].cbm.push(r.cbmd); G[k].rit.push(r.ritd); if(r.pLong!=null) G[k].lg.push(r.pLong); if(r.att!=null) G[k].att.push(r.att); });
+  const GS = {}; Object.entries(G).forEach(([k,g])=>GS[k]={n:g.dp.length, dp:[qtl(g.dp,.25),qtl(g.dp,.5),qtl(g.dp,.75),Math.min(...g.dp),Math.max(...g.dp)], cbm:[qtl(g.cbm,.25),qtl(g.cbm,.5),qtl(g.cbm,.75)], rit:qtl(g.rit,.5), lg:qtl(g.lg,.5), att:qtl(g.att,.5)});
+  const pos = (v, q, n) => v==null||!q||n<5 ? null : v<q[0] ? 'lo' : v>q[2] ? 'hi' : 'mid';
+  const byNik = {}; recs.forEach(r=>{ (byNik[r.nik]||(byNik[r.nik]={}))[r.ym]=r; });
+  const list = recs.filter(r=>r.ym===ref).map(r=>{ const g=GS[r.grp+'|'+r.ym]||null;
+    const flags=[]; if(!r.lcd && r.dk) flags.push('LC tidak ketemu'); else if(!r.ok) flags.push(`data belum cukup (${r.lcd} hari ber-LC)`); if(r.perb) flags.push(`perbantuan ${r.perb} hari`); if(g && g.n<5) flags.push('kelompok < 5 driver');
+    const hist = months.map(m=>byNik[r.nik][m]).map(x=>x&&x.ok?x.dpd:null);
+    const prevM = months[months.indexOf(ref)-1], prev = prevM&&byNik[r.nik][prevM]&&byNik[r.nik][prevM].ok ? byNik[r.nik][prevM].dpd : null;
+    return {...r, g, pDp:r.ok?pos(r.dpd,g&&g.dp,g&&g.n):null, pCbm:r.ok?pos(r.cbmd,g&&g.cbm,g&&g.n):null, idx:r.ok&&g&&g.dp[1]?r.dpd/g.dp[1]*100:null, hist, chg:r.ok&&prev?(r.dpd-prev)/prev*100:null, flags}; });
+  PROD = {...PROD, list, months, ref, GS, byNik};
+  $('prodLbl').textContent = `bulan acuan ${ymLbl(ref)} (ikut tanggal "Sampai" di filter) · tren ${ymLbl(months[0])} – ${ymLbl(months[months.length-1])}`;
+  // KPI
+  const ok = list.filter(r=>r.ok), md = f => qtl(ok.map(f).filter(v=>v!=null),.5);
+  const lo = ok.filter(r=>r.pDp==='lo').length, hi = ok.filter(r=>r.pDp==='hi').length;
+  const tile = (lbl, v, note) => `<div class="tile"><div class="q">${lbl}</div><div class="v">${v}</div><div class="n">${note}</div></div>`;
+  $('prodSum').innerHTML = [
+    tile('Driver dinilai', fmt(ok.length), `dari ${fmt(list.length)} driver · ${fmt(list.length-ok.length)} data belum cukup`),
+    tile('Median DP / hari', md(r=>r.dpd)==null?'–':fmt(md(r=>r.dpd),1), 'per hari kirim dalam kota'),
+    tile('Median CBM / hari', md(r=>r.cbmd)==null?'–':fmt(md(r=>r.cbmd),1), 'per hari kirim dalam kota'),
+    tile('Median ritase / hari', md(r=>r.ritd)==null?'–':fmt(md(r=>r.ritd),2), 'LC per hari kirim'),
+    tile('Di bawah 25% kelompoknya', fmt(lo), `DP/hari · ${ok.length?fmt(lo/ok.length*100,0):0}% driver dinilai`),
+    tile('Di atas 75% kelompoknya', fmt(hi), `DP/hari · ${ok.length?fmt(hi/ok.length*100,0):0}% driver dinilai`),
+  ].join('');
+  // tabel kelompok
+  const grps = uniq(list.map(r=>r.grp)).map(gk=>{ const g=GS[gk+'|'+ref]; const L=list.filter(r=>r.grp===gk);
+    return {grp:gk, site:L[0].site, arm:L[0].arm, n:g?g.n:0, all:L.length, dp:g?g.dp:null, cbm:g?g.cbm:null, rit:g?g.rit:null, lg:g?g.lg:null, att:g?g.att:null,
+      tr: months.map(m=>GS[gk+'|'+m]?GS[gk+'|'+m].dp[1]:null), med:g?g.dp[1]:null}; }).filter(x=>x.all);
+  const rng = (a,d=1) => a&&a[1]!=null ? `<b>${fmt(a[1],d)}</b>${sub(`${fmt(a[0],d)} – ${fmt(a[2],d)}`)}` : '–';
+  sortTable('tProdGrp', [
+    {k:'grp', l:'Kelompok (site · armada)', al:'l', f:r=>`<b>${r.grp}</b>`},
+    {k:'n', l:'Driver dinilai', f:r=>`${fmt(r.n)}${r.all>r.n?sub(`dari ${r.all}`):''}`},
+    {k:'med', l:`DP / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">median · rentang 25–75%</div>`, f:r=>rng(r.dp)},
+    {k:'mm', l:'DP / hari min – max', v:r=>r.dp?r.dp[4]:null, f:r=>r.dp?`${fmt(r.dp[3],1)} – ${fmt(r.dp[4],1)}`:'–'},
+    {k:'cbm', l:'CBM / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">median · rentang 25–75%</div>', v:r=>r.cbm?r.cbm[1]:null, f:r=>rng(r.cbm)},
+    {k:'rit', l:'Ritase / hari', f:r=>r.rit==null?'–':fmt(r.rit,2)},
+    {k:'att', l:'Kehadiran (median)', f:r=>r.att==null?'–':fmt(r.att,1)+'%'},
+    {k:'lg', l:'% hari &gt; 12 jam (median)', f:r=>r.lg==null?'–':fmt(r.lg,0)+'%'},
+    {k:'tr', l:`Tren median DP / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">${months.map(ymLbl).join(' · ')}</div>`, al:'l', v:r=>r.med,
+      f:r=>`<span class="trend">${r.tr.map((v,i)=>months[i]===ref?`<b>${v==null?'–':fmt(v,1)}</b>`:(v==null?'–':fmt(v,1))).join(' · ')}</span>`},
+  ], grps, {key:'n', asc:false, empty:'Belum ada driver di filter ini'});
+  $('prodGrpDesc').innerHTML = `Kelompok = site + jenis armada yang paling sering dibawa driver di bulan itu · hanya driver dengan ≥ ${MIN_LC_DAYS} hari ber-LC dalam kota · <b>DP / hari</b> = total DP ÷ hari kirim (hari masuk dalam kota yang ada LC atas namanya) · angka tebal = median, kecil = rentang tengah (25%–75% driver) · rentang ini yang bisa jadi <b>calon standar</b> per kelompok`;
+  renderProdList();
+}
+function renderProdList(){
+  const CH = [['all','Semua',r=>true],['lo','Bawah 25% (DP/hari)',r=>r.pDp==='lo'],['hi','Atas 75% (DP/hari)',r=>r.pDp==='hi'],['locbm','Bawah 25% (CBM/hari)',r=>r.pCbm==='lo'],['nodata','Data belum cukup',r=>!r.ok]];
+  const L = PROD.list||[];
+  $('prodChips').innerHTML = CH.map(([k,l,f])=>`<button class="chip ${PROD.chip===k?'on':''}" data-k="${k}">${l}<span class="c">${fmt(L.filter(f).length)}</span></button>`).join('');
+  $('prodChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ PROD.chip=b.dataset.k; renderProdList(); });
+  const q = ($('prodQ').value||'').toLowerCase(), f = (CH.find(c=>c[0]===PROD.chip)||CH[0])[2];
+  const list = L.filter(r=>f(r) && (!q || String(r.nama).toLowerCase().includes(q) || String(r.nik).toLowerCase().includes(q)));
+  PROD.shown = list;
+  $('prodCount').textContent = `${fmt(list.length)} driver`;
+  const pv = (v,p,d=1) => v==null ? '–' : `<span class="qpos ${p||''}">${fmt(v,d)}</span>`;
+  const gTxt = (r,k,d=1) => r.g&&r.g[k]&&r.g[k][1]!=null ? sub(`kel. ${fmt(r.g[k][1],d)}`) : '';
+  const months = PROD.months;
+  sortTable('tProd', [
+    {k:'nama', l:'Nama', al:'l', f:r=>`<b>${r.nama}</b>${sub(r.nik)}`},
+    {k:'fac', l:'BU / Facility', al:'l'},
+    {k:'arm', l:'Armada', al:'l', f:r=>`${r.arm||'–'}${sub(r.peng||'')}`},
+    {k:'pres', l:'Hari masuk', f:r=>`${fmt(r.pres)}${r.lkd?sub(`${r.lkd} hari luar kota`):''}`},
+    {k:'att', l:'Kehadiran', f:r=>r.att==null?'–':fmt(r.att,1)+'%'},
+    {k:'mangkir', l:'Mangkir / tanpa ket.', v:r=>r.mangkir+r.lain, f:r=>r.mangkir+r.lain?`<span class="pill r">${r.mangkir+r.lain}</span>`:'0'},
+    {k:'lcd', l:'Hari kirim (ber-LC)'},
+    {k:'dpd', l:'DP / hari', f:r=>`${pv(r.dpd,r.pDp)}${gTxt(r,'dp')}`},
+    {k:'idx', l:'Indeks DP<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">100 = median kelompok</div>', f:r=>r.idx==null?'–':`<span class="qpos ${r.pDp||''}">${fmt(r.idx,0)}</span>`},
+    {k:'cbmd', l:'CBM / hari', f:r=>`${pv(r.cbmd,r.pCbm)}${gTxt(r,'cbm')}`},
+    {k:'ritd', l:'Ritase / hari', f:r=>r.ritd==null?'–':fmt(r.ritd,2)},
+    {k:'pLong', l:'% hari &gt; 12 jam', f:r=>r.pLong==null?'–':fmt(r.pLong,0)+'%'},
+    {k:'chg', l:`Tren DP / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">${months.map(ymLbl).join(' · ')}</div>`, al:'l',
+      f:r=>`<span class="trend">${r.hist.map((v,i)=>months[i]===PROD.ref?`<b>${v==null?'–':fmt(v,1)}</b>`:(v==null?'–':fmt(v,1))).join(' · ')}</span>${r.chg!=null?sub(`${r.chg>=0?'▲':'▼'} ${fmt(Math.abs(r.chg),0)}% vs bulan lalu`):''}`},
+    {k:'flags', l:'Catatan data', al:'l', v:r=>r.flags.length, f:r=>r.flags.map(t=>`<span class="pflag">${t}</span>`).join('')||''},
+  ], list, {key:'idx', asc:true, empty:'Tidak ada driver di kategori ini', rowAttr:r=>` data-nik="${r.nik}" style="cursor:pointer"`});
+  $('prodDesc').innerHTML = `Warna: <span class="qpos lo">merah</span> = di bawah 25% kelompoknya, <span class="qpos hi">hijau</span> = di atas 75% · "kel." = median kelompoknya · posisi hanya dihitung kalau datanya cukup (≥ ${MIN_LC_DAYS} hari ber-LC) dan kelompoknya ≥ 5 driver · hari luar kota tidak dihitung di DP/CBM/ritase · <b>klik baris</b> untuk tren per bulan &amp; daftar LC · angka ini bahan visibility, <b>bukan penilaian akhir</b>: rute, jumlah DP per LC, dan armada ditentukan penugasan`;
+  const byN = new Map(list.map(r=>[String(r.nik),r]));
+  $('tProd').querySelectorAll('tbody tr[data-nik]').forEach(tr=>tr.onclick=()=>{
+    const nx=tr.nextElementSibling; if(nx&&nx.classList.contains('rcx')){ nx.remove(); return; }
+    const r=byN.get(tr.dataset.nik); if(!r) return;
+    const d=document.createElement('tr'); d.className='rcx';
+    d.innerHTML=`<td colspan="${tr.cells.length}" style="background:#f6f9fd;padding:10px 14px">${prodDetail(r)}</td>`; tr.after(d); });
+}
+function prodDetail(r){
+  const M = PROD.months, H = PROD.byNik[r.nik]||{};
+  const rowsM = M.map(m=>{ const x=H[m]; if(!x) return `<tr><td class="l"><b>${ymLbl(m)}</b></td><td colspan="9" class="l" style="color:var(--muted)">tidak ada data</td></tr>`;
+    const g = PROD.GS[x.grp+'|'+m];
+    return `<tr><td class="l"><b>${ymLbl(m)}</b></td><td class="l">${x.arm||'–'}</td><td>${fmt(x.pres)}</td><td>${x.att==null?'–':fmt(x.att,1)+'%'}</td><td>${x.mangkir+x.lain||0}</td><td>${fmt(x.lcd)}</td>
+      <td><b>${x.ok?fmt(x.dpd,1):'–'}</b>${g?sub('kel. '+fmt(g.dp[1],1)):''}</td><td>${x.ok?fmt(x.cbmd,1):'–'}${g?sub('kel. '+fmt(g.cbm[1],1)):''}</td><td>${x.ok?fmt(x.ritd,2):'–'}</td><td>${hhmm(x.dur)}</td><td>${x.pLong==null?'–':fmt(x.pLong,0)+'%'}</td></tr>`; }).join('');
+  const lcRows = r.days.slice().sort((a,b)=>a.r.date<b.r.date?-1:1).map(({r:d,L})=>L.map((o,i)=>`<tr>${i===0?`<td rowspan="${L.length}" class="l"><b>${dLbl(d.date)}</b></td><td rowspan="${L.length}">${d.dur!=null?hhmm(d.dur):'–'}</td>`:''}<td class="l">${o.lc}</td><td class="l">${o.peng}</td><td class="l">${o.jalur||''}${o.dest&&o.dest.toUpperCase()!==String(o.jalur).toUpperCase()?' · '+o.dest:''}</td><td class="l">${o.arm}</td><td>${o.dp==null?'–':fmt(o.dp)}</td><td>${o.cbm==null?'–':fmt(o.cbm,1)}</td><td>${o.tat==null?'–':fmt(o.tat,1)+' j'}</td></tr>`).join('')).join('');
+  return `<div style="font-weight:700;margin-bottom:6px">Tren per bulan</div>
+  <table class="rcd" style="width:100%;font-size:12px;margin-bottom:12px"><thead><tr><th class="l">Bulan</th><th class="l">Armada</th><th>Hari masuk</th><th>Kehadiran</th><th>Mangkir / tanpa ket.</th><th>Hari kirim</th><th>DP / hari</th><th>CBM / hari</th><th>Ritase / hari</th><th>Rata-rata lama kerja</th><th>% &gt; 12 jam</th></tr></thead><tbody>${rowsM}</tbody></table>
+  <div style="font-weight:700;margin-bottom:6px">LC ${ymLbl(PROD.ref)} (${fmt(r.lc)} LC di ${fmt(r.lcd)} hari)</div>
+  <div style="max-height:320px;overflow:auto"><table class="rcd" style="width:100%;font-size:12px"><thead><tr><th class="l">Tanggal</th><th>Lama kerja</th><th class="l">LC</th><th class="l">Tipe kirim</th><th class="l">Jalur / tujuan</th><th class="l">Armada</th><th>DP</th><th>CBM</th><th>TAT</th></tr></thead><tbody>${lcRows||'<tr><td colspan="9" class="l" style="color:var(--muted)">Tidak ada LC</td></tr>'}</tbody></table></div>`;
+}
+function downloadProdCsv(){
+  const M = PROD.months;
+  const head = ['NIK','Nama','Site','Facility','Armada dominan','Tipe kiriman dominan','Kelompok','Hari masuk','Hari luar kota','Kehadiran %','Mangkir','Tanpa ket','Hari kirim (ber-LC)','LC','DP','CBM','DP per hari','CBM per hari','Ritase per hari','Median DP per hari kelompok','Indeks DP','Posisi DP','% hari > 12 jam', ...M.map(m=>'DP per hari '+ymLbl(m)),'Catatan data'];
+  const rows = (PROD.shown||[]).map(r=>[r.nik,`"${r.nama}"`,r.site,r.fac,r.arm,`"${r.peng}"`,`"${r.grp}"`,r.pres,r.lkd,r.att==null?'':r.att.toFixed(1),r.mangkir,r.lain,r.lcd,r.lc,r.dp,r.cbm.toFixed(1),r.dpd==null?'':r.dpd.toFixed(2),r.cbmd==null?'':r.cbmd.toFixed(2),r.ritd==null?'':r.ritd.toFixed(2),r.g&&r.g.dp[1]!=null?r.g.dp[1].toFixed(2):'',r.idx==null?'':r.idx.toFixed(0),{lo:'bawah 25%',mid:'tengah',hi:'atas 75%'}[r.pDp]||'',r.pLong==null?'':r.pLong.toFixed(0),...r.hist.map(v=>v==null?'':v.toFixed(2)),`"${r.flags.join('; ')}"`]);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([[head.join(','),...rows.map(x=>x.join(','))].join('\n')],{type:'text/csv'}));
+  a.download=`produktivitas_driver_${PROD.ref}.csv`; a.click();
+}
 function render(){
   const from=$('fFrom').value, to=$('fTo').value;
   const rows = filtered();
@@ -913,6 +1131,7 @@ function render(){
   renderL12(rows);
   renderRC(rows);
   buildL12People(rows);
+  if(PAGE==='prod') renderProd();
   renderTrips();
   PERSON = people(rows); renderChips(); renderPersonTable();
 }
@@ -1081,7 +1300,7 @@ function renderBand(rows){
   SLD.band = {data, tot};
   $('tBand').querySelectorAll('td').forEach(td=>{ const c=td.querySelector('.bandc'); if(!c) return;
     td.onclick=()=>{ BAND_SEL={fac:c.dataset.f, band:c.dataset.b}; TBL.chip='band'; SORT.tPerson={k:'att',asc:true}; renderChips(); renderPersonTable();
-      document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}); }; });
+      showPage('daftar'); document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}); }; });
 }
 
 /* ---- TREN BULANAN / MINGGUAN ---- */
@@ -1966,7 +2185,7 @@ function boot(raw, updLabel){
   if(!ROWS.length){ $('state').innerHTML='<b>Data kosong.</b> Cek file CSV di folder data/.'; return; }
   $('state').classList.add('hidden'); $('app').classList.remove('hidden');
   $('upd').innerHTML = updLabel;
-  setupFilters(); render();
+  setupFilters(); initPages(); render();
   loadLcAll();
 }
 /* ---- LC semua pengiriman (dalam & luar kota) untuk root cause kerja > 12 jam — dimuat di belakang ---- */
@@ -1987,7 +2206,7 @@ async function loadLcAll(){
     });
     LCX = m; LCX_STATE='ok';
   }catch(e){ LCX_STATE='error'; }
-  if(CUR){ renderRC(CUR.rows); buildL12People(CUR.rows); }
+  if(CUR){ renderRC(CUR.rows); buildL12People(CUR.rows); if(PAGE==='prod') renderProd(); }
 }
 // penyebab hari > 12 jam (urutan prioritas, satu hari = satu penyebab supaya total tally)
 const RC_DEF = [
