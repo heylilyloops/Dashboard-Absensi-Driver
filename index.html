@@ -558,7 +558,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
     </div>
     <div class="page" data-page="prod">
     <div class="sec-title"><h2>Produktivitas Driver</h2><span id="prodLbl"></span></div>
-    <div class="cover-note" style="display:block;margin-bottom:12px">Tahap visibility: belum ada skor atau standar resmi. Tiap driver dibandingkan dengan <b>kelompoknya</b> (site + jenis armada yang paling sering dia bawa), supaya driver CDE tidak dibandingkan dengan driver CDD/container. Hanya jabatan <b>Driver</b>, hari kirim <b>dalam kota</b>.</div>
+    <div class="cover-note" style="display:block;margin-bottom:12px">Tahap visibility: belum ada skor atau standar resmi. Tiap driver dibandingkan dengan <b>kelompoknya</b> (tipe kiriman + jenis armada + site yang paling sering dia bawa), supaya driver Store CDE tidak dibandingkan dengan driver Customer CDE atau container. Hanya jabatan <b>Driver</b>, hari kirim <b>dalam kota</b>.</div>
     <div class="sum3" id="prodSum"></div>
     <div class="card" style="margin-top:14px">
       <h3>Sebaran per kelompok — bahan calon standar</h3>
@@ -590,7 +590,7 @@ td[style*="184,64,26"] .sub{color:inherit;opacity:.85}
         <b>Lama kerja</b> = dari absen masuk sampai absen pulang, sudah termasuk istirahat, ditulis dalam jam &amp; menit. Rentang: sampai 8 jam = normal, 8–10 jam = lembur sampai 2 jam, 10–12 jam = lembur 2–4 jam, lebih dari 12 jam = lewat batas lembur 4 jam sehari (PP 35/2021). Data di atas 20 jam dianggap salah input.<br>
         <b>Warna di ringkasan</b>: % kehadiran hijau = memenuhi target bulan itu, merah = di bawah target. <b>Warna di tabel</b> = dibanding rata-rata semua site, bukan target resmi.<br>
         <b>Perjalanan luar kota (trip)</b> = hari luar kota berturut-turut untuk satu orang. <b>Hari luar kota</b> = status Dinas/Tgs Luar Kota (Perdin) di absensi, <b>atau</b> hari masuk kerja yang ada LC luar kota atas namanya (LC dari MASTER LC NDC-RDC 2026 dengan Shipment Area = Luar Kota, dicocokkan lewat DriverId / Crew1Id dan Delivery Date). Dinas dalam kota tidak dihitung. <b>Trip pulang-hari</b> = trip 1 hari; lama kerjanya diambil dari absen masuk–pulang hari itu, hanya kalau absennya tercatat Hadir. Dilihat kondisi driver <b>sehari sebelum berangkat</b> dan <b>sehari setelah pulang</b>: istirahat (OFF), kerja biasa, kerja lebih dari 12 jam, atau tidak masuk. Trip yang berangkat di hari pertama data atau pulang di hari terakhir data tidak ikut dihitung di bagian sebelum/sesudah. <b>Perjalanan berisiko</b> (acuan sementara, belum standar resmi) = sehari sebelum berangkat kerja lebih dari 12 jam, besoknya setelah pulang kerja lebih dari 12 jam, atau perjalanan 3 hari lebih tapi besoknya tidak dapat OFF, atau trip pulang-hari dengan lama kerja lebih dari 12 jam. <b>Cek pencatatan perdin</b> membandingkan setiap LC luar kota dengan status absensi orangnya di delivery date.<br>
-        <b>Produktivitas driver</b> (tahap visibility, belum standar resmi): hanya jabatan Driver dan hari masuk <b>dalam kota</b>. <b>Hari kirim</b> = hari masuk yang ada LC atas namanya (DriverId / Crew1Id di MASTER LC, delivery date sama dengan tanggal absen). <b>DP / hari, CBM / hari, ritase / hari</b> = total DP, CBM, dan jumlah LC ÷ hari kirim. <b>Kelompok</b> = site + jenis armada yang paling sering dibawa di bulan itu; posisi driver (bawah 25% / tengah / atas 75%) dibanding driver lain di kelompok yang sama, hanya kalau driver punya ≥ 8 hari kirim dan kelompoknya ≥ 5 driver. <b>Indeks DP</b> = DP/hari driver ÷ median kelompok × 100. Bulan acuan mengikuti tanggal "Sampai" di filter; tren menampilkan semua bulan yang ada datanya.<br>
+        <b>Produktivitas driver</b> (tahap visibility, belum standar resmi): hanya jabatan Driver dan hari masuk <b>dalam kota</b>. <b>Hari kirim</b> = hari masuk yang ada LC atas namanya (DriverId / Crew1Id di MASTER LC, delivery date sama dengan tanggal absen). <b>DP / hari, CBM / hari, ritase / hari</b> = total DP, CBM, dan jumlah LC ÷ hari kirim. <b>Kelompok</b> = tipe kiriman (Type Delivery) + jenis armada + site yang paling sering dibawa di bulan itu; posisi driver (bawah 25% / tengah / atas 75%) dibanding driver lain di kelompok yang sama, hanya kalau driver punya ≥ 8 hari kirim dan kelompoknya ≥ 5 driver. <b>Indeks DP</b> = DP/hari driver ÷ median kelompok × 100. Bulan acuan mengikuti tanggal "Sampai" di filter; tren menampilkan semua bulan yang ada datanya.<br>
         <b>Site &amp; NIK</b> mengikuti data Variable Income: NIK angka ditulis tanpa nol di depan. Personel KLS HO yang terdaftar di MPP KLS Jakarta tampil sebagai Jakarta (KLS), sisanya masuk Jababeka.
       </div>
     </details>
@@ -976,7 +976,8 @@ function prodMonthRecs(){
   });
   const top = o => Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0] || '';
   return Object.values(P).map(p=>{ const arm=top(p.arm);
-    return {...p, arm, peng:top(p.peng), grp:`${p.site} · ${arm||'–'}`, att:p.sched?p.pres/p.sched*100:null,
+    const peng=top(p.peng);
+    return {...p, arm, peng, grp:`${peng||'–'} · ${arm||'–'} · ${p.site}`, att:p.sched?p.pres/p.sched*100:null,
       ok:p.lcd>=MIN_LC_DAYS, dpd:p.lcd?p.dp/p.lcd:null, cbmd:p.lcd?p.cbm/p.lcd:null, ritd:p.lcd?p.lc/p.lcd:null,
       pLong:p.durN?p.long/p.durN*100:null, dur:p.durN?p.durSum/p.durN:null}; });
 }
@@ -1012,11 +1013,13 @@ function renderProd(){
   ].join('');
   // tabel kelompok
   const grps = uniq(list.map(r=>r.grp)).map(gk=>{ const g=GS[gk+'|'+ref]; const L=list.filter(r=>r.grp===gk);
-    return {grp:gk, site:L[0].site, arm:L[0].arm, n:g?g.n:0, all:L.length, dp:g?g.dp:null, cbm:g?g.cbm:null, rit:g?g.rit:null, lg:g?g.lg:null, att:g?g.att:null,
+    return {grp:gk, site:L[0].site, arm:L[0].arm, peng:L[0].peng||'–', ord:(L[0].peng||'zzzz')+'|'+String(1e6-(g?g.n:0)).padStart(7,'0'), n:g?g.n:0, all:L.length, dp:g?g.dp:null, cbm:g?g.cbm:null, rit:g?g.rit:null, lg:g?g.lg:null, att:g?g.att:null,
       tr: months.map(m=>GS[gk+'|'+m]?GS[gk+'|'+m].dp[1]:null), med:g?g.dp[1]:null}; }).filter(x=>x.all);
   const rng = (a,d=1) => a&&a[1]!=null ? `<b>${fmt(a[1],d)}</b>${sub(`${fmt(a[0],d)} – ${fmt(a[2],d)}`)}` : '–';
   sortTable('tProdGrp', [
-    {k:'grp', l:'Kelompok (site · armada)', al:'l', f:r=>`<b>${r.grp}</b>`},
+    {k:'peng', l:'Tipe kiriman', al:'l', v:r=>r.ord, f:r=>r.peng==='–'?'<span style="color:var(--muted)">tanpa LC</span>':`<b>${r.peng}</b>`},
+    {k:'arm', l:'Armada', al:'l', f:r=>`<b>${r.arm||'–'}</b>`},
+    {k:'site', l:'Site', al:'l'},
     {k:'n', l:'Driver dinilai', f:r=>`${fmt(r.n)}${r.all>r.n?sub(`dari ${r.all}`):''}`},
     {k:'med', l:`DP / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">median · rentang 25–75%</div>`, f:r=>rng(r.dp)},
     {k:'mm', l:'DP / hari min – max', v:r=>r.dp?r.dp[4]:null, f:r=>r.dp?`${fmt(r.dp[3],1)} – ${fmt(r.dp[4],1)}`:'–'},
@@ -1026,8 +1029,8 @@ function renderProd(){
     {k:'lg', l:'% hari &gt; 12 jam (median)', f:r=>r.lg==null?'–':fmt(r.lg,0)+'%'},
     {k:'tr', l:`Tren median DP / hari<div style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;opacity:.75">${months.map(ymLbl).join(' · ')}</div>`, al:'l', v:r=>r.med,
       f:r=>`<span class="trend">${r.tr.map((v,i)=>months[i]===ref?`<b>${v==null?'–':fmt(v,1)}</b>`:(v==null?'–':fmt(v,1))).join(' · ')}</span>`},
-  ], grps, {key:'n', asc:false, empty:'Belum ada driver di filter ini'});
-  $('prodGrpDesc').innerHTML = `Kelompok = site + jenis armada yang paling sering dibawa driver di bulan itu · hanya driver dengan ≥ ${MIN_LC_DAYS} hari ber-LC dalam kota · <b>DP / hari</b> = total DP ÷ hari kirim (hari masuk dalam kota yang ada LC atas namanya) · angka tebal = median, kecil = rentang tengah (25%–75% driver) · rentang ini yang bisa jadi <b>calon standar</b> per kelompok`;
+  ], grps, {key:'peng', asc:true, empty:'Belum ada driver di filter ini'});
+  $('prodGrpDesc').innerHTML = `Kelompok = <b>tipe kiriman</b> (Type Delivery) + <b>jenis armada</b> + site yang paling sering dibawa driver di bulan itu · hanya driver dengan ≥ ${MIN_LC_DAYS} hari ber-LC dalam kota · <b>DP / hari</b> = total DP ÷ hari kirim (hari masuk dalam kota yang ada LC atas namanya) · angka tebal = median, kecil = rentang tengah (25%–75% driver) · rentang ini yang bisa jadi <b>calon standar</b> per kelompok · kelompok dengan &lt; 5 driver belum layak jadi acuan (posisi driver di kelompok itu tidak dihitung)`;
   renderProdList();
 }
 function renderProdList(){
