@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30T11:16+07:00",
+  "updated_at": "2026-12-30T14:39+07:00",
   "files": {
-    "NDC_JABABEKA.csv": 46102,
-    "NDC_CIKUPA.csv": 19406,
-    "NDC_SIDOARJO.csv": 12792,
+    "NDC_JABABEKA.csv": 46884,
+    "NDC_CIKUPA.csv": 19768,
+    "NDC_SIDOARJO.csv": 13008,
     "RDC_TALLO.csv": 4303,
-    "RDC_TAMORA.csv": 2899
+    "RDC_TAMORA.csv": 3007
   },
   "tabs": [
     "NDC Jababeka",
@@ -99,7 +99,7 @@
   "roster_actual": {
     "RDC Tamora": {
       "actual_values": {
-        "": 1476,
+        "": 1583,
         "M0018": 901,
         "O": 202,
         "A0014": 88,
@@ -114,18 +114,18 @@
         "M0018 07:50 - 15:30": 1
       },
       "actual_empty_plan_values": {
-        "M0018": 1118,
-        "O": 220,
-        "A0014": 81,
+        "M0018": 1215,
+        "O": 222,
+        "A0014": 87,
+        "SD": 15,
         "M0069": 14,
-        "SD": 13,
         "M0053": 7,
         "A0006": 5,
         "CUTI": 5,
-        "AL": 3,
+        "AL": 4,
         "M0061": 3
       },
-      "n_rows": 2900,
+      "n_rows": 3007,
       "n_actual_filled": 1424,
       "no_desc_no_time": {
         "actual": {
@@ -133,7 +133,7 @@
           "PERDIN": 42,
           "SAKIT": 17,
           "CUTI": 16,
-          "(kosong)": 12,
+          "(kosong)": 13,
           "A0014": 2,
           "M0018 07:50 - 15:30": 1
         },
